@@ -1,0 +1,94 @@
+.page_head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.page_head h2 {
+  font-size: 18px;
+  color: #0f2248;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.page_head .spacer {
+  flex: 1;
+}
+.grid_2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow:
+    0 1px 3px rgba(15, 34, 72, 0.08),
+    0 4px 14px rgba(15, 34, 72, 0.06);
+}
+.card_pad {
+  padding: 16px 18px;
+}
+.card_title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f2248;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.small {
+  font-size: 12px;
+}
+table.data_table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data_table thead th {
+  background: #0f2248;
+  color: #fff;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  user-select: none;
+}
+.data_table thead th.sortable {
+  cursor: pointer;
+}
+.data_table thead th:first-child {
+  border-radius: 6px 0 0 0;
+}
+.data_table thead th:last-child {
+  border-radius: 0 6px 0 0;
+}
+.data_table tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+.data_table tbody tr:hover {
+  background: #f6f8fb;
+}
+.data_table .empty_row td {
+  text-align: center;
+  color: #64748b;
+  padding: 26px;
+}
+.mt {
+  margin-top: 14px;
+}
+.mono {
+  font-family: Consolas, monospace;
+}
+
+@media (max-width: 900px) {
+  .grid_2 {
+    grid-template-columns: 1fr;
+  }
+}
