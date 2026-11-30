@@ -1,18 +1,15 @@
 import { useMemo, useState } from "react"
 import {
   X,
-  FileText,
-  Printer,
-  FileSpreadsheet,
   Search,
   Filter as FilterIcon,
-  XCircle,
   KeyRound,
   Copy,
   ArrowUpDown,
   MoveUp,
   MoveDown,
 } from "lucide-react"
+import { badgeColors } from "../utils/badgeColors"
 
 //! Info card component
 export function InfoCard({
@@ -72,52 +69,6 @@ export function StatusTabs({ tabs, active, onChange }) {
 }
 
 //! Badge
-const badgeColors = {
-  active: "bg-green",
-  inactive: "bg-gray",
-  suspended: "bg-red",
-  transferred: "bg-purple",
-  "passed-out": "bg-pink",
-  registered: "bg-blue",
-  admitted: "bg-green",
-  rejected: "bg-red",
-  paid: "bg-green",
-  partial: "bg-yellow",
-  unpaid: "bg-red",
-  refunded: "bg-gray",
-  open: "bg-red",
-  "in-progress": "bg-yellow",
-  resolved: "bg-green",
-  closed: "bg-gray",
-  draft: "bg-gray",
-  submitted: "bg-blue",
-  locked: "bg-purple",
-  published: "bg-green",
-  scheduled: "bg-blue",
-  ongoing: "bg-yellow",
-  completed: "bg-green",
-  low: "bg-blue",
-  medium: "bg-yellow",
-  high: "bg-red",
-  critical: "bg-red",
-  "in-use": "bg-green",
-  maintenance: "bg-yellow",
-  retired: "bg-gray",
-  income: "bg-green",
-  expense: "bg-red",
-  present: "bg-green",
-  absent: "bg-red",
-  late: "bg-yellow",
-  halfday: "bg-blue",
-  leave: "bg-purple",
-  merit: "bg-green",
-  demerit: "bg-red",
-  holiday: "bg-red",
-  event: "bg-blue",
-  exam: "bg-purple",
-  allocated: "bg-green",
-  planned: "bg-blue",
-}
 export function Badge({ value, color }) {
   if (value == null || value === "") return <span className="muted">—</span>
   const cls = color || badgeColors[String(value).toLowerCase()] || "bg-gray"
@@ -331,10 +282,12 @@ export function DataTable({ columns, rows, defaultPageSize = 10, footer }) {
         </span>
         {footer}
         <div className="pages">
+          {/* Previous btn */}
           <button disabled={page === 0} onClick={() => setPage(page - 1)}>
             Previous
           </button>
-          {Array.from({ length: pages })
+          {/* Display 7 pagination buttons */}
+          {Array.from({ length: pages }) // Array.from({ length: 10 }) creates an array with 10 no. of entries and each entry is undefined
             .slice(0, 7)
             .map((_, i) => (
               <button
@@ -345,6 +298,7 @@ export function DataTable({ columns, rows, defaultPageSize = 10, footer }) {
                 {i + 1}
               </button>
             ))}
+          {/* Next btn */}
           <button
             disabled={page === pages - 1}
             onClick={() => setPage(page + 1)}
