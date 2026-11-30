@@ -3,25 +3,20 @@ import { Plus, Pencil, Trash2, Eye } from "lucide-react"
 import { api, errMsg } from "../api"
 import { useApp } from "../context/AppContext"
 import { DataTable, StatusTabs, Field, Modal, Badge, Confirm } from "./ui"
+import { useFormik } from "formik"
 
-/**
- * Config-driven CRUD page used by simpler modules.
- * cfg = {
- *   endpoint, title, icon, addLabel,
- *   writeRoles: [...],
- *   tabs: [{key,label,color, match(row)}] (optional; 'all' handled automatically)
- *   columns: DataTable columns
- *   fields: [{ name, label, type: 'text'|'number'|'date'|'select'|'textarea'|'checkbox', options, required, full, default }]
- *   viewFields: optional [(row)=>[label, value]] for the eye/view modal
- * }
- */
 export default function CrudPage({ cfg, lookups = {} }) {
   const { notify, user } = useApp()
+  // Primary state holding the array of admission entities retrieved from the backend API.
   const [rows, setRows] = useState([])
+  // Controls UI tab filtering ("all", "registered", "admitted", "rejected")
   const [tab, setTab] = useState("all")
+  // controlling overlay modals on Admission page
   const [modal, setModal] = useState(null)
-  const [form, setForm] = useState({})
+  //! const [form, setForm] = useState({})
+  // Control mount or unmount confirm component
   const [confirmDel, setConfirmDel] = useState(null)
+  // Check user is authorize or not to perform write operations
   const canWrite = !cfg.writeRoles || cfg.writeRoles.includes(user?.role)
 
   const load = () =>
@@ -29,43 +24,73 @@ export default function CrudPage({ cfg, lookups = {} }) {
       .get(cfg.endpoint)
       .then(({ data }) => setRows(data))
       .catch((e) => notify(errMsg(e), "error"))
+
   useEffect(() => {
     load()
-  }, [cfg.endpoint])
-
-  const emptyForm = useMemo(() => {
-    const f = {}
-    for (const fld of cfg.fields)
-      f[fld.name] = fld.default ?? (fld.type === "checkbox" ? false : "")
-    return f
-  }, [cfg])
+  }, [])
 
   const filtered = useMemo(() => {
-    if (tab === "all" || !cfg.tabs) return rows
+    if (tab === "all" || !cfg.tabs) {
+      return rows
+    }
     const t = cfg.tabs.find((x) => x.key === tab)
-    return t?.match
-      ? rows.filter(t.match)
-      : rows.filter((r) => r.status === tab)
+    return t?.match && rows.filter(t.match)
   }, [rows, tab, cfg])
 
-  const save = async () => {
-    try {
-      if (modal.data?._id)
-        await api.put(`${cfg.endpoint}/${modal.data._id}`, form)
-      else await api.post(cfg.endpoint, form)
-      notify("Saved successfully")
-      setModal(null)
-      load()
-    } catch (e) {
-      notify(errMsg(e), "error")
+  const initialValues = useMemo(() => {
+    const initialFormData = {}
+    for (const field of cfg.fields) {
+      // if field.default is neither null nor undefined then only use field.default otherwise use right side expression
+      initialFormData[field.name] =
+        field.default ?? (field.type === "checkbox" ? false : "")
     }
-  }
+    return initialFormData
+  }, [cfg])
+
+  const formik = useFormik({
+    initialValues: initialValues,
+    validationSchema: cfg.validationSchema,
+    enableReinitialize: true,
+    onSubmit: async (values, action) => {
+      try {
+        values.postedBy = user.fullName
+        if (modal.data?._id) {
+          await api.put(`${cfg.endpoint}/${modal.data._id}`, values)
+        } else {
+          await api.post(cfg.endpoint, values)
+        }
+        notify("Saved successfully")
+        setModal(null)
+        load()
+        action.resetForm()
+      } catch (e) {
+        notify(errMsg(e), "error")
+      }
+    },
+  })
+
+  const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
+    formik
+
+    console.log(values)
+
+  //! const save = async () => {
+  //!   try {
+  //!     if (modal.data?._id)
+  //!       await api.put(`${cfg.endpoint}/${modal.data._id}`, form)
+  //!     else await api.post(cfg.endpoint, form)
+  //!     notify("Saved successfully")
+  //!     setModal(null)
+  //!     load()
+  //!   } catch (e) {
+  //!     notify(errMsg(e), "error")
+  //!   }
+  //! }
 
   const columns = [...cfg.columns]
   columns.push({
     label: "Actions",
     sortable: false,
-    noExport: true,
     render: (r) => (
       <div className="row-actions">
         {cfg.viewFields && (
@@ -77,22 +102,12 @@ export default function CrudPage({ cfg, lookups = {} }) {
             <Eye size={15} />
           </button>
         )}
-        {cfg.rowActions?.map((a, i) => (
-          <button
-            key={i}
-            className={a.className || "act-navy"}
-            title={a.title}
-            onClick={() => a.onClick(r, { reload: load, notify })}
-          >
-            {a.icon}
-          </button>
-        ))}
         {canWrite && (
           <button
             className="act-edit"
             title="Edit"
             onClick={() => {
-              setForm({ ...emptyForm, ...r })
+              formik.setValues({ ...initialValues, ...r })
               setModal({ type: "form", data: r })
             }}
           >
@@ -114,6 +129,11 @@ export default function CrudPage({ cfg, lookups = {} }) {
 
   const Icon = cfg.icon
 
+  const tabsData = cfg.tabs.map((tab) => ({
+    ...tab,
+    count: (tab.match && rows.filter(tab.match)).length,
+  }))
+
   return (
     <>
       <div className="page-head">
@@ -125,7 +145,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
           <button
             className="btn btn-green"
             onClick={() => {
-              setForm(emptyForm)
+              formik.setValues(initialValues)
               setModal({ type: "form" })
             }}
           >
@@ -140,13 +160,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
           onChange={setTab}
           tabs={[
             { key: "all", label: "All", count: rows.length, color: "navy" },
-            ...cfg.tabs.map((t) => ({
-              ...t,
-              count: (t.match
-                ? rows.filter(t.match)
-                : rows.filter((r) => r.status === t.key)
-              ).length,
-            })),
+            ...tabsData,
           ]}
         />
       )}
@@ -164,7 +178,11 @@ export default function CrudPage({ cfg, lookups = {} }) {
               <button className="btn btn-gray" onClick={() => setModal(null)}>
                 Cancel
               </button>
-              <button className="btn btn-green" onClick={save}>
+              <button
+                className="btn btn-green"
+                type="button"
+                onClick={handleSubmit}
+              >
                 {modal.data ? "Update" : "Save"}
               </button>
             </>
@@ -172,13 +190,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
         >
           <div className="form-grid">
             {cfg.fields.map((f) => {
-              if (f.section)
-                return (
-                  <div key={f.section} className="form-section">
-                    {f.section}
-                  </div>
-                )
-              const set = (v) => setForm((prev) => ({ ...prev, [f.name]: v }))
+              //! const set = (v) => setForm((prev) => ({ ...prev, [f.name]: v }))
               const options =
                 typeof f.options === "function" ? f.options(lookups) : f.options
               return (
@@ -187,54 +199,73 @@ export default function CrudPage({ cfg, lookups = {} }) {
                   label={f.label}
                   required={f.required}
                   full={f.full}
-                  hint={f.hint}
                 >
-                  {f.type === "select" ? (
-                    <select
-                      value={form[f.name] ?? ""}
-                      onChange={(e) => set(e.target.value)}
-                    >
-                      <option value="">Select…</option>
-                      {(options || []).map((o) =>
-                        typeof o === "object" ? (
-                          <option key={o.value} value={o.value}>
-                            {o.label}
-                          </option>
-                        ) : (
-                          <option key={o} value={o}>
-                            {o}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  ) : f.type === "textarea" ? (
-                    <textarea
-                      rows={3}
-                      value={form[f.name] ?? ""}
-                      onChange={(e) => set(e.target.value)}
-                    />
-                  ) : f.type === "checkbox" ? (
-                    <select
-                      value={form[f.name] ? "yes" : "no"}
-                      onChange={(e) => set(e.target.value === "yes")}
-                    >
-                      <option value="no">No</option>
-                      <option value="yes">Yes</option>
-                    </select>
-                  ) : (
-                    <input
-                      type={f.type || "text"}
-                      value={form[f.name] ?? ""}
-                      onChange={(e) =>
-                        set(
-                          f.type === "number"
-                            ? e.target.valueAsNumber || e.target.value
-                            : e.target.value,
-                        )
-                      }
-                      placeholder={f.placeholder}
-                    />
-                  )}
+                  <>
+                    {f.type === "select" ? (
+                      <select
+                        name={f.name}
+                        //! value={form[f.name] ?? ""}
+                        value={values[f.name]}
+                        //! onChange={(e) => set(e.target.value)}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      >
+                        {(options || []).map((o) =>
+                          typeof o === "object" ? (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ) : (
+                            <option key={o} value={o}>
+                              {o}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    ) : f.type === "textarea" ? (
+                      <textarea
+                        rows={3}
+                        name={f.name}
+                        //! value={form[f.name] ?? ""}
+                        value={values[f.name]}
+                        //! onChange={(e) => set(e.target.value)}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                    ) : f.type === "checkbox" ? (
+                      <select
+                        name={f.name}
+                        //! value={form[f.name] ? "yes" : "no"}
+                        value={values[f.name]}
+                        //! onChange={(e) => set(e.target.value === "yes")}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      >
+                        <option value="no">No</option>
+                        <option value="yes">Yes</option>
+                      </select>
+                    ) : (
+                      <input
+                        type={f.type || "text"}
+                        name={f.name}
+                        //! value={form[f.name] ?? ""}
+                        value={values[f.name]}
+                        //! onChange={(e) =>
+                        //!   set(
+                        //!     f.type === "number"
+                        //!      ? e.target.valueAsNumber || e.target.value
+                        //!       : e.target.value,
+                        //!   )
+                        //! }
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        placeholder={f.placeholder}
+                      />
+                    )}
+                    {errors[f.name] && touched[f.name] ? (
+                      <p className="error-text">{errors[f.name]}</p>
+                    ) : null}
+                  </>
                 </Field>
               )
             })}
@@ -251,9 +282,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
                 className={`field ${String(v).length > 60 ? "full" : ""}`}
               >
                 <label>{k}</label>
-                <div style={{ fontWeight: 600, whiteSpace: "pre-wrap" }}>
-                  {v || "—"}
-                </div>
+                <div style={{ fontWeight: 600 }}>{v || "—"}</div>
               </div>
             ))}
           </div>
@@ -262,7 +291,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
 
       {confirmDel && (
         <Confirm
-          message="Delete this record? This cannot be undone."
+          message="Delete this record permanently?"
           onNo={() => setConfirmDel(null)}
           onYes={async () => {
             try {
@@ -271,8 +300,9 @@ export default function CrudPage({ cfg, lookups = {} }) {
               load()
             } catch (e) {
               notify(errMsg(e), "error")
+            } finally {
+              setConfirmDel(null)
             }
-            setConfirmDel(null)
           }}
         />
       )}
