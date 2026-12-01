@@ -30,9 +30,9 @@ import Settings from "./pages/Settings"
 import Account from "./pages/Account"
 import About from "./pages/About"
 import Portal from "./pages/Portal"
+import { Notices } from "./pages/Notices"
+import { CalendarPage } from "./pages/Calender"
 import {
-  Notices,
-  CalendarPage,
   LessonPlanning,
   Logbook,
   Discipline,
