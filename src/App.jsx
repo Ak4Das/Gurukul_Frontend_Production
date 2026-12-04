@@ -30,11 +30,12 @@ import Settings from "./pages/Settings"
 import Account from "./pages/Account"
 import About from "./pages/About"
 import Portal from "./pages/Portal"
+// simplePages
 import { Notices } from "./pages/Notices"
 import { CalendarPage } from "./pages/Calender"
+import { LessonPlanning } from "./pages/LessonPlanning"
+import { Logbook } from "./pages/Logbook"
 import {
-  LessonPlanning,
-  Logbook,
   Discipline,
   Conduct,
   Activities,

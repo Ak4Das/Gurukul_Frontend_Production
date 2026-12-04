@@ -129,7 +129,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
 
   const Icon = cfg.icon
 
-  const tabsData = cfg.tabs.map((tab) => ({
+  const tabsData = cfg.tabs?.map((tab) => ({
     ...tab,
     count: (tab.match && rows.filter(tab.match)).length,
   }))
