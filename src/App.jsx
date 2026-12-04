@@ -38,9 +38,8 @@ import { Logbook } from "./pages/Logbook"
 import { Discipline } from "./pages/Discipline"
 import { Conduct } from "./pages/Conduct"
 import { Activities } from "./pages/Activities"
+import { Helpdesk } from "./pages/Helpdesk"
 import {
-  // Activities,
-  Helpdesk,
   Complaints,
   Documents,
   PTM,

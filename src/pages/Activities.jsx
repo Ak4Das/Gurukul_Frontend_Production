@@ -38,6 +38,12 @@ export function Activities() {
             color: "green",
             match: (r) => r.status === "completed",
           },
+          {
+            key: "cancelled",
+            label: "Cancelled",
+            color: "gray",
+            match: (r) => r.status === "cancelled",
+          },
         ],
         columns: [
           { key: "date", label: "Date" },
