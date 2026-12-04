@@ -35,10 +35,11 @@ import { Notices } from "./pages/Notices"
 import { CalendarPage } from "./pages/Calender"
 import { LessonPlanning } from "./pages/LessonPlanning"
 import { Logbook } from "./pages/Logbook"
+import { Discipline } from "./pages/Discipline"
+import { Conduct } from "./pages/Conduct"
+import { Activities } from "./pages/Activities"
 import {
-  Discipline,
-  Conduct,
-  Activities,
+  // Activities,
   Helpdesk,
   Complaints,
   Documents,

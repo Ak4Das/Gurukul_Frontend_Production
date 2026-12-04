@@ -42,7 +42,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
     for (const field of cfg.fields) {
       // if field.default is neither null nor undefined then only use field.default otherwise use right side expression
       initialFormData[field.name] =
-        field.default ?? (field.type === "checkbox" ? false : "")
+        field.default ?? (field.type === "checkbox" ? "no" : "")
     }
     return initialFormData
   }, [cfg])
@@ -72,7 +72,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
   const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
     formik
 
-    console.log(values)
+  console.log(values)
 
   //! const save = async () => {
   //!   try {
@@ -243,6 +243,26 @@ export default function CrudPage({ cfg, lookups = {} }) {
                       >
                         <option value="no">No</option>
                         <option value="yes">Yes</option>
+                      </select>
+                    ) : f.type === "multiSelect" ? (
+                      <select
+                        name={f.name}
+                        value={values[f.name]}
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                        multiple
+                      >
+                        {(options || []).map((o) =>
+                          typeof o === "object" ? (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
+                            </option>
+                          ) : (
+                            <option key={o} value={o}>
+                              {o}
+                            </option>
+                          ),
+                        )}
                       </select>
                     ) : (
                       <input
