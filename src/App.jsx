@@ -43,9 +43,7 @@ import { Complaints } from "./pages/Complaints"
 import { Documents } from "./pages/Document"
 import { PTM } from "./pages/PTM"
 import { FeeStructure } from "./pages/FeeStructure"
-import {
-  DailyAccounts,
-} from "./pages/simplePages"
+import { DailyAccounts } from "./pages/DailyAccount"
 
 function Protected({ children }) {
   const { user } = useApp()
