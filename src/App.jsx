@@ -42,8 +42,8 @@ import { Helpdesk } from "./pages/Helpdesk"
 import { Complaints } from "./pages/Complaints"
 import { Documents } from "./pages/Document"
 import { PTM } from "./pages/PTM"
+import { FeeStructure } from "./pages/FeeStructure"
 import {
-  FeeStructure,
   DailyAccounts,
 } from "./pages/simplePages"
 
