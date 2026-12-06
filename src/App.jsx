@@ -39,10 +39,10 @@ import { Discipline } from "./pages/Discipline"
 import { Conduct } from "./pages/Conduct"
 import { Activities } from "./pages/Activities"
 import { Helpdesk } from "./pages/Helpdesk"
+import { Complaints } from "./pages/Complaints"
+import { Documents } from "./pages/Document"
+import { PTM } from "./pages/PTM"
 import {
-  Complaints,
-  Documents,
-  PTM,
   FeeStructure,
   DailyAccounts,
 } from "./pages/simplePages"
