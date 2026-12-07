@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { useSearchParams } from "react-router-dom"
 import {
   GraduationCap,
   Plus,
@@ -10,7 +10,6 @@ import {
   UsersRound,
   Pencil,
   Trash2,
-  CreditCard,
   Printer,
   FileText,
 } from "lucide-react"
@@ -27,66 +26,8 @@ import {
   Confirm,
   CredentialsModal,
 } from "../components/ui"
-
-const HOUSE_COLORS = {
-  Red: "bg-solid-red",
-  Blue: "bg-solid-blue",
-  Green: "bg-solid-green",
-  Yellow: "bg-solid-orange",
-}
-const HOUSE_HEX = {
-  Red: "#dc2626",
-  Blue: "#2563eb",
-  Green: "#16a34a",
-  Yellow: "#f59e0b",
-}
-
-// Deterministic pseudo-barcode from the admission number
-function Barcode({ code }) {
-  const bars = String(code)
-    .split("")
-    .flatMap((ch) => {
-      const n = ch.charCodeAt(0)
-      return [(n % 3) + 1, ((n >> 2) % 3) + 1]
-    })
-  return (
-    <div className="barcode">
-      {bars.map((h, i) => (
-        <i
-          key={i}
-          style={{ height: `${h * 10 + 4}px`, width: i % 3 === 0 ? 3 : 2 }}
-        />
-      ))}
-    </div>
-  )
-}
-
-const EMPTY = {
-  firstName: "",
-  lastName: "",
-  gender: "Male",
-  dob: "",
-  nationality: "",
-  curriculum: "IB PYP",
-  englishLevel: "NATIVE",
-  house: "Red",
-  classId: "",
-  rollNo: "",
-  admissionDate: "",
-  transportRequired: false,
-  transportRoute: "",
-  allergies: "",
-  medicalNotes: "",
-  languages: "",
-  address: "",
-  parentName: "",
-  parentRelation: "Father",
-  parentMobile: "",
-  parentEmail: "",
-  parentOccupation: "",
-  loginPassword: "",
-  parentPassword: "",
-}
+import { useFormik } from "formik"
+import { studentSchema } from "../schema/Students.schema"
 
 export default function Students() {
   const { notify, settings, user } = useApp()
@@ -102,8 +43,8 @@ export default function Students() {
     house: "",
     hasAllergies: false,
   })
-  const [modal, setModal] = useState(null) // {type: 'form'|'fees'|'attendance'|'results'|'parents'|'view', data}
-  const [form, setForm] = useState(EMPTY)
+  // {type: 'form'|'fees'|'attendance'|'results'|'parents'|'view', data}
+  const [modal, setModal] = useState(null)
   const [confirmDel, setConfirmDel] = useState(null)
   const [params] = useSearchParams()
   const canWrite = ["admin", "clerk", "supervisor"].includes(user?.role)
@@ -133,15 +74,27 @@ export default function Students() {
   const filtered = useMemo(
     () =>
       rows.filter((r) => {
-        if (tab !== "all" && r.status !== tab) return false
-        if (filters.classId && r.classId !== filters.classId) return false
-        if (filters.gender && r.gender !== filters.gender) return false
-        if (filters.curriculum && r.curriculum !== filters.curriculum)
+        if (tab !== "all" && r.status !== tab) {
           return false
-        if (filters.englishLevel && r.englishLevel !== filters.englishLevel)
+        }
+        if (filters.classId && r.classId !== filters.classId) {
           return false
-        if (filters.house && r.house !== filters.house) return false
-        if (filters.hasAllergies && !r.allergies) return false
+        }
+        if (filters.gender && r.gender !== filters.gender) {
+          return false
+        }
+        if (filters.curriculum && r.curriculum !== filters.curriculum) {
+          return false
+        }
+        if (filters.englishLevel && r.englishLevel !== filters.englishLevel) {
+          return false
+        }
+        if (filters.house && r.house !== filters.house) {
+          return false
+        }
+        if (filters.hasAllergies && !r.allergies) {
+          return false
+        }
         if (filters.search) {
           const t = filters.search.toLowerCase()
           if (
@@ -157,35 +110,97 @@ export default function Students() {
   )
 
   const openAdd = () => {
-    setForm(EMPTY)
+    formik.setValues({
+      firstName: "",
+      lastName: "",
+      gender: "male",
+      dob: "",
+      nationality: "Indian",
+      languages: "",
+      address: "",
+      classId: "",
+      curriculum: "IB PYP",
+      academicYear: "2026-2027",
+      admissionDate: new Date().toISOString().slice(0, 10),
+      status: "active",
+      transportRequired: "no",
+      transportRoute: "",
+      allergies: "",
+      medicalNotes: "",
+      parentName: "",
+      parentRelation: "Father",
+      parentMobile: "",
+      parentEmail: "",
+      parentOccupation: "",
+      loginPassword: "",
+      parentPassword: "",
+    })
     setModal({ type: "form" })
   }
-  const openEdit = (r) => {
-    setForm({ ...EMPTY, ...r })
-    setModal({ type: "form", data: r })
+
+  const student =
+    modal?.type === "form" && modal?.data
+      ? rows.find((row) => row._id === modal.data._id)
+      : null
+
+  const initialValues = {
+    firstName: student?.firstName || "",
+    lastName: student?.lastName || "",
+    gender: student?.gender || "male",
+    dob: student?.dob || "",
+    nationality: student?.nationality || "Indian",
+    languages: student?.languages || "",
+    address: student?.address || "",
+    classId: student?.classId || "",
+    curriculum: student?.curriculum || "IB PYP",
+    academicYear: student?.academicYear || "2026-2027",
+    admissionDate:
+      student?.admissionDate || new Date().toISOString().slice(0, 10),
+    status: student?.status || "active",
+    transportRequired: student?.transportRequired || "no",
+    transportRoute: student?.transportRoute || "",
+    allergies: student?.allergies || "",
+    medicalNotes: student?.medicalNotes || "",
+    parentName: student?.parentName || "",
+    parentRelation: student?.parentRelation || "Father",
+    parentMobile: student?.parentMobile || "",
+    parentEmail: student?.parentEmail || "",
+    parentOccupation: student?.parentOccupation || "",
+    loginPassword: student?.loginPassword || "",
+    parentPassword: student?.parentPassword || "",
   }
 
-  const save = async () => {
-    try {
-      if (modal.data?._id) {
-        await api.put(`/students/${modal.data._id}`, form)
-        notify("Student updated")
-        setModal(null)
-      } else {
-        const { data } = await api.post("/students", form)
-        notify("Student added successfully")
-        setModal({
-          type: "credentials",
-          data: data.credentials,
-          name: `${form.firstName} ${form.lastName}`.trim(),
-        })
+  const formik = useFormik({
+    initialValues: initialValues,
+    validationSchema: studentSchema,
+    enableReinitialize: true,
+    onSubmit: async (values, action) => {
+      try {
+        if (modal.data?._id) {
+          await api.put(`/students/${modal.data._id}`, values)
+          notify("Student updated")
+          setModal(null)
+        } else {
+          const { data } = await api.post("/students", values)
+          notify("Student added successfully")
+          setModal({
+            type: "credentials",
+            data: data.credentials,
+            name: `${values.firstName} ${values.lastName}`.trim(),
+          })
+        }
+        load()
+        action.resetForm()
+      } catch (e) {
+        notify(errMsg(e), "error")
       }
-      load()
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
-  }
+    },
+  })
 
+  const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
+    formik
+
+  // Fetch data to show inside the model then call setModal
   const openQuick = async (type, r) => {
     try {
       const { data } = await api.get(`/students/${r._id}/${type}`)
@@ -200,7 +215,7 @@ export default function Students() {
   const columns = [
     {
       key: "admissionNo",
-      label: "Adm #",
+      label: "Adm No.",
       render: (r) => (
         <span
           className="mono link-like"
@@ -255,11 +270,6 @@ export default function Students() {
       render: (r) => <Badge value={r.status} />,
     },
     {
-      key: "house",
-      label: "House",
-      render: (r) => <Badge value={r.house} color={HOUSE_COLORS[r.house]} />,
-    },
-    {
       key: "allergies",
       label: "Allergies",
       render: (r) =>
@@ -312,18 +322,11 @@ export default function Students() {
           >
             <UsersRound size={15} />
           </button>
-          <button
-            className="act-view"
-            title="ID Card"
-            onClick={() => setModal({ type: "idcard", data: r })}
-          >
-            <CreditCard size={15} />
-          </button>
           {canWrite && (
             <button
               className="act-edit"
               title="Edit"
-              onClick={() => openEdit(r)}
+              onClick={() => setModal({ type: "form", data: r })}
             >
               <Pencil size={15} />
             </button>
@@ -514,7 +517,11 @@ export default function Students() {
               <button className="btn btn-gray" onClick={() => setModal(null)}>
                 Cancel
               </button>
-              <button className="btn btn-green" onClick={save}>
+              <button
+                className="btn btn-green"
+                type="button"
+                onClick={handleSubmit}
+              >
                 {modal.data ? "Update Student" : "Add Student"}
               </button>
             </>
@@ -524,64 +531,92 @@ export default function Students() {
             <div className="form-section">Personal Information</div>
             <Field label="First Name" required>
               <input
-                value={form.firstName}
-                onChange={(e) =>
-                  setForm({ ...form, firstName: e.target.value })
-                }
+                name="firstName"
+                type="text"
+                value={values.firstName}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.firstName && touched.firstName ? (
+                <p className="error-text">{errors.firstName}</p>
+              ) : null}
             </Field>
             <Field label="Last Name">
               <input
-                value={form.lastName}
-                onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                name="lastName"
+                type="text"
+                value={values.lastName}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
             </Field>
             <Field label="Gender">
               <select
-                value={form.gender}
-                onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                name="gender"
+                value={values.gender}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
-                <option>Male</option>
-                <option>Female</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
               </select>
             </Field>
-            <Field label="Date of Birth">
+            <Field label="Date of Birth" required>
               <input
+                name="dob"
                 type="date"
-                value={form.dob}
-                onChange={(e) => setForm({ ...form, dob: e.target.value })}
+                value={values.dob}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.dob && touched.dob ? (
+                <p className="error-text">{errors.dob}</p>
+              ) : null}
             </Field>
             <Field label="Nationality / Citizenship">
               <input
-                value={form.nationality}
-                onChange={(e) =>
-                  setForm({ ...form, nationality: e.target.value })
-                }
+                name="nationality"
+                type="text"
+                value={values.nationality}
+                onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="e.g. Indian"
               />
             </Field>
-            <Field label="Languages Spoken">
+            <Field label="Languages Spoken" required>
               <input
-                value={form.languages}
-                onChange={(e) =>
-                  setForm({ ...form, languages: e.target.value })
-                }
+                name="languages"
+                type="text"
+                value={values.languages}
+                onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="e.g. English, Hindi"
               />
+              {errors.languages && touched.languages ? (
+                <p className="error-text">{errors.languages}</p>
+              ) : null}
             </Field>
-            <Field label="Address" full>
+            <Field label="Address" full required>
               <input
-                value={form.address}
-                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                name="address"
+                type="text"
+                value={values.address}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.address && touched.address ? (
+                <p className="error-text">{errors.address}</p>
+              ) : null}
             </Field>
 
             <div className="form-section">Academic</div>
             <Field label="Class" required>
               <select
-                value={form.classId}
-                onChange={(e) => setForm({ ...form, classId: e.target.value })}
+                name="classId"
+                value={values.classId}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
                 <option value="">Select class…</option>
                 {classes.map((c) => (
@@ -590,19 +625,16 @@ export default function Students() {
                   </option>
                 ))}
               </select>
-            </Field>
-            <Field label="Roll No">
-              <input
-                value={form.rollNo}
-                onChange={(e) => setForm({ ...form, rollNo: e.target.value })}
-              />
+              {errors.classId && touched.classId ? (
+                <p className="error-text">{errors.classId}</p>
+              ) : null}
             </Field>
             <Field label="Curriculum">
               <select
-                value={form.curriculum}
-                onChange={(e) =>
-                  setForm({ ...form, curriculum: e.target.value })
-                }
+                name="curriculum"
+                value={values.curriculum}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
                 <option>IB PYP</option>
                 <option>CBSE</option>
@@ -610,42 +642,31 @@ export default function Students() {
                 <option>State Board</option>
               </select>
             </Field>
-            <Field label="English Level (EAL)">
-              <select
-                value={form.englishLevel}
-                onChange={(e) =>
-                  setForm({ ...form, englishLevel: e.target.value })
-                }
-              >
-                {["NATIVE", "C2", "C1", "B2", "B1", "A2", "A1"].map((l) => (
-                  <option key={l}>{l}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="House">
-              <select
-                value={form.house}
-                onChange={(e) => setForm({ ...form, house: e.target.value })}
-              >
-                {["Red", "Blue", "Green", "Yellow"].map((h) => (
-                  <option key={h}>{h}</option>
-                ))}
-              </select>
+            <Field label="academicYear">
+              <input
+                name="academicYear"
+                type="text"
+                value={values.academicYear}
+                onChange={handleChange}
+                onBlur={handleBlur}
+              />
             </Field>
             <Field label="Admission Date">
               <input
+                name="admissionDate"
                 type="date"
-                value={form.admissionDate}
-                onChange={(e) =>
-                  setForm({ ...form, admissionDate: e.target.value })
-                }
+                value={values.admissionDate}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
             </Field>
             {modal.data && (
               <Field label="Status">
                 <select
-                  value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value })}
+                  name="status"
+                  value={values.status}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
                 >
                   {[
                     "active",
@@ -663,13 +684,10 @@ export default function Students() {
             <div className="form-section">Transport</div>
             <Field label="Transport Required">
               <select
-                value={form.transportRequired ? "yes" : "no"}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    transportRequired: e.target.value === "yes",
-                  })
-                }
+                name="transportRequired"
+                value={values.transportRequired}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
@@ -677,11 +695,11 @@ export default function Students() {
             </Field>
             <Field label="Transport Route">
               <input
-                value={form.transportRoute}
-                disabled={!form.transportRequired}
-                onChange={(e) =>
-                  setForm({ ...form, transportRoute: e.target.value })
-                }
+                name="transportRoute"
+                value={values.transportRoute}
+                disabled={!values.transportRequired}
+                onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="e.g. Route 2"
               />
             </Field>
@@ -689,19 +707,21 @@ export default function Students() {
             <div className="form-section">Medical Notes</div>
             <Field label="Allergies">
               <input
-                value={form.allergies}
-                onChange={(e) =>
-                  setForm({ ...form, allergies: e.target.value })
-                }
+                name="allergies"
+                type="text"
+                value={values.allergies}
+                onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="e.g. Peanuts"
               />
             </Field>
             <Field label="Health Restrictions">
               <input
-                value={form.medicalNotes}
-                onChange={(e) =>
-                  setForm({ ...form, medicalNotes: e.target.value })
-                }
+                name="medicalNotes"
+                type="text"
+                value={values.medicalNotes}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
             </Field>
 
@@ -710,18 +730,19 @@ export default function Students() {
                 <div className="form-section">Parent / Guardian</div>
                 <Field label="Parent Name">
                   <input
-                    value={form.parentName}
-                    onChange={(e) =>
-                      setForm({ ...form, parentName: e.target.value })
-                    }
+                    name="parentName"
+                    type="text"
+                    value={values.parentName}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
                   />
                 </Field>
                 <Field label="Relation">
                   <select
-                    value={form.parentRelation}
-                    onChange={(e) =>
-                      setForm({ ...form, parentRelation: e.target.value })
-                    }
+                    name="parentRelation"
+                    value={values.parentRelation}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
                   >
                     <option>Father</option>
                     <option>Mother</option>
@@ -733,18 +754,29 @@ export default function Students() {
                   hint="Reuses existing parent if mobile matches"
                 >
                   <input
-                    value={form.parentMobile}
-                    onChange={(e) =>
-                      setForm({ ...form, parentMobile: e.target.value })
-                    }
+                    name="parentMobile"
+                    type="text"
+                    value={values.parentMobile}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
                   />
                 </Field>
                 <Field label="Parent Email">
                   <input
-                    value={form.parentEmail}
-                    onChange={(e) =>
-                      setForm({ ...form, parentEmail: e.target.value })
-                    }
+                    name="parentEmail"
+                    type="text"
+                    value={values.parentEmail}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                  />
+                </Field>
+                <Field label="Parent Occupation">
+                  <input
+                    name="parentOccupation"
+                    type="text"
+                    value={values.parentOccupation}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
                   />
                 </Field>
 
@@ -754,10 +786,11 @@ export default function Students() {
                   hint="Leave blank for default: student123"
                 >
                   <input
-                    value={form.loginPassword}
-                    onChange={(e) =>
-                      setForm({ ...form, loginPassword: e.target.value })
-                    }
+                    name="loginPassword"
+                    type="text"
+                    value={values.loginPassword}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
                   />
                 </Field>
                 <Field
@@ -765,10 +798,11 @@ export default function Students() {
                   hint="Leave blank for default: parent123"
                 >
                   <input
-                    value={form.parentPassword}
-                    onChange={(e) =>
-                      setForm({ ...form, parentPassword: e.target.value })
-                    }
+                    name="parentPassword"
+                    type="text"
+                    value={values.parentPassword}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
                   />
                 </Field>
               </>
@@ -1088,100 +1122,6 @@ export default function Students() {
                   <span>Class Teacher</span>
                   <span>Parent / Guardian</span>
                   <span>Principal</span>
-                </div>
-              </div>
-            </Modal>
-          )
-        })()}
-
-      {/* ------- Student ID card ------- */}
-      {modal?.type === "idcard" &&
-        (() => {
-          const s = modal.data
-          return (
-            <Modal
-              title={`ID Card — ${s.firstName} ${s.lastName}`}
-              icon={CreditCard}
-              onClose={() => setModal(null)}
-              footer={
-                <>
-                  <button
-                    className="btn btn-gray"
-                    onClick={() => setModal(null)}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-navy"
-                    onClick={() => window.print()}
-                  >
-                    <Printer size={15} /> Print
-                  </button>
-                </>
-              }
-            >
-              <div className="print-area" style={{ padding: "10px 0" }}>
-                <div className="id-card">
-                  <div className="idc-head">
-                    <GraduationCap size={30} />
-                    <div>
-                      <div className="sch">{settings.schoolName}</div>
-                      <div className="tag">
-                        STUDENT IDENTITY CARD · {settings.academicYear}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="idc-body">
-                    <div
-                      className="idc-photo"
-                      style={{
-                        background: HOUSE_HEX[s.house] || "var(--primary)",
-                      }}
-                    >
-                      {s.firstName[0]}
-                      {(s.lastName || " ")[0]}
-                    </div>
-                    <table>
-                      <tbody>
-                        <tr>
-                          <td>Name</td>
-                          <td>
-                            <b>
-                              {s.firstName} {s.lastName}
-                            </b>
-                          </td>
-                        </tr>
-                        <tr>
-                          <td>Class</td>
-                          <td>{className(classes, s.classId)}</td>
-                        </tr>
-                        <tr>
-                          <td>Roll No</td>
-                          <td>{s.rollNo || "—"}</td>
-                        </tr>
-                        <tr>
-                          <td>House</td>
-                          <td>{s.house}</td>
-                        </tr>
-                        <tr>
-                          <td>DOB</td>
-                          <td>{s.dob || "—"}</td>
-                        </tr>
-                        <tr>
-                          <td>Blood / Allergy</td>
-                          <td>{s.allergies ? `⚠ ${s.allergies}` : "None"}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <Barcode code={s.admissionNo} />
-                  <div className="idc-no">{s.admissionNo}</div>
-                  <div
-                    className="idc-strip"
-                    style={{
-                      background: HOUSE_HEX[s.house] || "var(--primary)",
-                    }}
-                  />
                 </div>
               </div>
             </Modal>
