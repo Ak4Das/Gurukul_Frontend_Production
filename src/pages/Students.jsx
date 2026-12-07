@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react"
-import { useSearchParams } from "react-router-dom"
 import {
   GraduationCap,
   Plus,
@@ -32,43 +31,43 @@ import { studentSchema } from "../schema/Students.schema"
 export default function Students() {
   const { notify, settings, user } = useApp()
   const { classes } = useLookups(["classes"])
+  // Primary state holding the array of student entities retrieved from the backend API.
   const [rows, setRows] = useState([])
+  // Controls UI tab filtering ("all", "active", "inactive", "transferred", "passed out", "suspended")
   const [tab, setTab] = useState("all")
+  // Controls users filter preferences
   const [filters, setFilters] = useState({
-    search: "",
     classId: "",
     gender: "",
     curriculum: "",
-    englishLevel: "",
-    house: "",
     hasAllergies: false,
   })
+  // controlling overlay modals on Admission page
   // {type: 'form'|'fees'|'attendance'|'results'|'parents'|'view', data}
   const [modal, setModal] = useState(null)
+  // Control mount or unmount confirm component
   const [confirmDel, setConfirmDel] = useState(null)
-  const [params] = useSearchParams()
+  // Check user is authorize or not to perform write operations
   const canWrite = ["admin", "clerk", "supervisor"].includes(user?.role)
 
   const load = () => api.get("/students").then(({ data }) => setRows(data))
+
   useEffect(() => {
     load()
   }, [])
-  useEffect(() => {
-    if (params.get("add")) openAdd()
-  }, [params])
 
   const counts = useMemo(() => {
-    const c = { all: rows.length }
-    for (const s of [
+    const count = { all: rows.length }
+    for (const status of [
       "active",
       "inactive",
       "transferred",
       "passed-out",
       "suspended",
     ]) {
-      c[s] = rows.filter((r) => r.status === s).length
+      count[status] = rows.filter((r) => r.status === status).length
     }
-    return c
+    return count
   }, [rows])
 
   const filtered = useMemo(
@@ -86,23 +85,8 @@ export default function Students() {
         if (filters.curriculum && r.curriculum !== filters.curriculum) {
           return false
         }
-        if (filters.englishLevel && r.englishLevel !== filters.englishLevel) {
-          return false
-        }
-        if (filters.house && r.house !== filters.house) {
-          return false
-        }
         if (filters.hasAllergies && !r.allergies) {
           return false
-        }
-        if (filters.search) {
-          const t = filters.search.toLowerCase()
-          if (
-            !`${r.firstName} ${r.lastName} ${r.admissionNo} ${r.rollNo}`
-              .toLowerCase()
-              .includes(t)
-          )
-            return false
         }
         return true
       }),
@@ -250,16 +234,6 @@ export default function Students() {
       render: (r) => <Badge value={r.curriculum} color="bg-solid-green" />,
     },
     {
-      key: "englishLevel",
-      label: "EAL",
-      render: (r) => (
-        <Badge
-          value={r.englishLevel}
-          color={r.englishLevel === "NATIVE" ? "bg-teal" : "bg-yellow"}
-        />
-      ),
-    },
-    {
       key: "classId",
       label: "Class",
       value: (r) => className(classes, r.classId),
@@ -400,23 +374,13 @@ export default function Students() {
       <FilterBar
         onClear={() =>
           setFilters({
-            search: "",
             classId: "",
             gender: "",
             curriculum: "",
-            englishLevel: "",
-            house: "",
             hasAllergies: false,
           })
         }
       >
-        <Field label="Search">
-          <input
-            placeholder="Search students..."
-            value={filters.search}
-            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-          />
-        </Field>
         <Field label="Class">
           <select
             value={filters.classId}
@@ -449,35 +413,11 @@ export default function Students() {
               setFilters({ ...filters, curriculum: e.target.value })
             }
           >
-            <option value="">All Curricula</option>
+            <option value="">All Curriculum</option>
             <option>IB PYP</option>
             <option>CBSE</option>
             <option>ICSE</option>
             <option>State Board</option>
-          </select>
-        </Field>
-        <Field label="English Level">
-          <select
-            value={filters.englishLevel}
-            onChange={(e) =>
-              setFilters({ ...filters, englishLevel: e.target.value })
-            }
-          >
-            <option value="">All Levels</option>
-            {["NATIVE", "C2", "C1", "B2", "B1", "A2", "A1"].map((l) => (
-              <option key={l}>{l}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="House">
-          <select
-            value={filters.house}
-            onChange={(e) => setFilters({ ...filters, house: e.target.value })}
-          >
-            <option value="">All Houses</option>
-            {["Red", "Blue", "Green", "Yellow"].map((h) => (
-              <option key={h}>{h}</option>
-            ))}
           </select>
         </Field>
         <Field label="Has Allergies">
@@ -505,7 +445,7 @@ export default function Students() {
 
       <DataTable columns={columns} rows={filtered} />
 
-      {/* ------- Add / Edit form ------- */}
+      {/* Add / Edit form */}
       {modal?.type === "form" && (
         <Modal
           title={modal.data ? "Edit Student" : "Add Student"}
@@ -811,7 +751,7 @@ export default function Students() {
         </Modal>
       )}
 
-      {/* ------- Login credentials (shown once after adding) ------- */}
+      {/* Login credentials (shown once after adding) */}
       {modal?.type === "credentials" && (
         <CredentialsModal
           credentials={modal.data}
@@ -820,7 +760,7 @@ export default function Students() {
         />
       )}
 
-      {/* ------- View profile ------- */}
+      {/* View profile */}
       {modal?.type === "view" && (
         <Modal
           title={`${modal.data.firstName} ${modal.data.lastName}`}
@@ -837,8 +777,6 @@ export default function Students() {
               ["Status", modal.data.status],
               ["Nationality", modal.data.nationality],
               ["Curriculum", modal.data.curriculum],
-              ["English Level", modal.data.englishLevel],
-              ["House", modal.data.house],
               ["Languages", modal.data.languages],
               ["Admission Date", modal.data.admissionDate],
               [
@@ -860,7 +798,7 @@ export default function Students() {
         </Modal>
       )}
 
-      {/* ------- Quick: Fees ------- */}
+      {/* Quick: Fees */}
       {modal?.type === "fees" && (
         <Modal
           title={`Fee Summary — ${modal.student.firstName} ${modal.student.lastName}`}
@@ -911,7 +849,7 @@ export default function Students() {
         </Modal>
       )}
 
-      {/* ------- Quick: Attendance ------- */}
+      {/* Quick: Attendance */}
       {modal?.type === "attendance" && (
         <Modal
           title={`Attendance — ${modal.student.firstName} ${modal.student.lastName}`}
@@ -963,7 +901,7 @@ export default function Students() {
         </Modal>
       )}
 
-      {/* ------- Quick: Results ------- */}
+      {/* Quick: Results */}
       {modal?.type === "results" && (
         <Modal
           title={`Results — ${modal.student.firstName} ${modal.student.lastName}`}
@@ -976,7 +914,7 @@ export default function Students() {
                 className="btn btn-navy"
                 onClick={() => setModal({ ...modal, type: "reportcard" })}
               >
-                <FileText size={15} /> Print Report Card
+                <FileText size={15} /> View Report Card
               </button>
             )
           }
@@ -1020,13 +958,18 @@ export default function Students() {
         </Modal>
       )}
 
-      {/* ------- Printable report card ------- */}
+      {/* Printable report card */}
       {modal?.type === "reportcard" &&
         (() => {
           const s = modal.student
           const byExam = {}
-          for (const r of modal.data.results)
-            (byExam[r.examName] = byExam[r.examName] || []).push(r)
+          for (const r of modal.data.results) {
+            if (!byExam[r.examName]) {
+              byExam[r.examName] = []
+            }
+
+            byExam[r.examName].push(r)
+          }
           return (
             <Modal
               title="Report Card"
@@ -1040,12 +983,6 @@ export default function Students() {
                     onClick={() => setModal(null)}
                   >
                     Close
-                  </button>
-                  <button
-                    className="btn btn-navy"
-                    onClick={() => window.print()}
-                  >
-                    <Printer size={15} /> Print A4
                   </button>
                 </>
               }
@@ -1118,17 +1055,12 @@ export default function Students() {
                     </div>
                   )
                 })}
-                <div className="sig-row">
-                  <span>Class Teacher</span>
-                  <span>Parent / Guardian</span>
-                  <span>Principal</span>
-                </div>
               </div>
             </Modal>
           )
         })()}
 
-      {/* ------- Quick: Parents ------- */}
+      {/* Quick: Parents */}
       {modal?.type === "parents" && (
         <Modal
           title={`Linked Parents — ${modal.student.firstName} ${modal.student.lastName}`}
@@ -1144,9 +1076,25 @@ export default function Students() {
               className="card card-pad mb"
               style={{ border: "1px solid var(--border)", boxShadow: "none" }}
             >
-              <b>{p.name}</b> <Badge value={p.relation} color="bg-blue" />
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
+                <b>{p.name}</b> <Badge value={p.relation} color="bg-blue" />
+              </div>
               <div className="small muted mt" style={{ marginTop: 6 }}>
-                {p.mobile} · {p.email || "no email"} · {p.occupation || "—"}
+                <div>
+                  <b>Phone </b> - {p.mobile}
+                </div>
+                <div>
+                  <b>Email</b> - {p.email || "no email"}
+                </div>
+                <div>
+                  <b>Occupation</b> - {p.occupation || "—"}
+                </div>
               </div>
             </div>
           ))}
