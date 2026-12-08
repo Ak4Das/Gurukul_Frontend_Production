@@ -8,7 +8,6 @@ import AboutUs from "./pages/public/AboutUs"
 import Contact from "./pages/public/Contact"
 import Dashboard from "./pages/Dashboard"
 import Reports from "./pages/Reports"
-import Students from "./pages/Students"
 import Classes from "./pages/Classes"
 import Parents from "./pages/Parents"
 import Assets from "./pages/Assets"
@@ -23,24 +22,21 @@ import Marks from "./pages/Marks"
 import HallTickets from "./pages/HallTickets"
 import Fees from "./pages/Fees"
 import Payroll from "./pages/Payroll"
-import { LibraryBooks, LibraryCirculation } from "./pages/Library"
 import Users from "./pages/Users"
 import Settings from "./pages/Settings"
 import Account from "./pages/Account"
-import About from "./pages/About"
 import Portal from "./pages/Portal"
-//? simplePages
+//? Simple CRUD Pages (Create data, Update data, Delete data, Read data with sorting, searching and pagination features)
 import Admissions from "./pages/Admissions"
+import Students from "./pages/Students"
 import { Notices } from "./pages/Notices"
 import { CalendarPage } from "./pages/Calender"
-import { LessonPlanning } from "./pages/LessonPlanning"
 import { Logbook } from "./pages/Logbook"
 import { Discipline } from "./pages/Discipline"
 import { Conduct } from "./pages/Conduct"
 import { Activities } from "./pages/Activities"
 import { Helpdesk } from "./pages/Helpdesk"
 import { Complaints } from "./pages/Complaints"
-import { Documents } from "./pages/Document"
 import { PTM } from "./pages/PTM"
 import { FeeStructure } from "./pages/FeeStructure"
 import { DailyAccounts } from "./pages/DailyAccount"
@@ -87,11 +83,6 @@ export default function App() {
             <Route path="/parents" element={<Parents />} />
             <Route path="/assets" element={<Assets />} />
             <Route path="/inventory" element={<Inventory />} />
-            <Route path="/library" element={<LibraryBooks />} />
-            <Route
-              path="/library-circulation"
-              element={<LibraryCirculation />}
-            />
             <Route path="/subjects" element={<Subjects />} />
             <Route path="/teachers" element={<Teachers />} />
             <Route path="/substitutes" element={<Substitutes />} />
@@ -100,7 +91,6 @@ export default function App() {
             <Route path="/notices" element={<Notices />} />
             <Route path="/ptm" element={<PTM />} />
             <Route path="/calendar" element={<CalendarPage />} />
-            <Route path="/lesson-planning" element={<LessonPlanning />} />
             <Route path="/logbook" element={<Logbook />} />
             <Route path="/exams" element={<Exams />} />
             <Route path="/marks" element={<Marks />} />
@@ -114,11 +104,9 @@ export default function App() {
             <Route path="/fee-structure" element={<FeeStructure />} />
             <Route path="/helpdesk" element={<Helpdesk />} />
             <Route path="/complaints" element={<Complaints />} />
-            <Route path="/documents" element={<Documents />} />
-            <Route path="/users" element={<Users />} />
+            <Route path="/staffs" element={<Users />} />
             <Route path="/account" element={<Account />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="/about" element={<About />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

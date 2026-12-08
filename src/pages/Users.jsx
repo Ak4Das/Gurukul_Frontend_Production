@@ -20,6 +20,7 @@ import {
   Badge,
   Confirm,
 } from "../components/ui"
+import { ResetPassword } from "../components/ResetPassword"
 import { useFormik } from "formik"
 import { userValidationSchema } from "../schema/User.schema"
 
@@ -91,6 +92,9 @@ export default function Users() {
   const filtered = useMemo(
     () =>
       rows.filter((r) => {
+        if (r.role === "student" || r.role === "parent") {
+          return false
+        }
         if (tab !== "all" && r.status !== tab) {
           return false
         }
@@ -151,14 +155,7 @@ export default function Users() {
     formik
 
   const resetPassword = async (r) => {
-    const newPassword = prompt(`New password for ${r.username}:`, "welcome123")
-    if (!newPassword) return
-    try {
-      await api.post(`/users/${r._id}/reset-password`, { newPassword })
-      notify(`Password reset for ${r.username}`)
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
+    setModal({ type: "resetPassword", data: r })
   }
 
   const setStatus = async (r, status) => {
@@ -177,13 +174,6 @@ export default function Users() {
       label: "User",
       render: (r) => (
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span className="badge bg-navy">
-            {(r.fullName || "?")
-              .split(" ")
-              .map((w) => w[0])
-              .slice(0, 2)
-              .join("")}
-          </span>
           <div>
             <b>{r.fullName}</b>
             <div className="small muted">@{r.username}</div>
@@ -262,7 +252,7 @@ export default function Users() {
     <>
       <div className="page-head">
         <h2>
-          <UsersIcon size={20} /> Users Management
+          <UsersIcon size={20} /> Staff Management
         </h2>
         <div className="spacer" />
         {isAdmin && (
@@ -518,6 +508,10 @@ export default function Users() {
             </Field>
           </div>
         </Modal>
+      )}
+
+      {modal?.type === "resetPassword" && (
+        <ResetPassword staff={modal.data} onClose={() => setModal(null)} />
       )}
 
       {confirmDel && (

@@ -31,7 +31,6 @@ import {
   NotebookPen,
   BookMarked,
   RefreshCw,
-  Library,
   BadgeIndianRupee,
 } from "lucide-react"
 
@@ -119,23 +118,6 @@ export const NAV = [
     ],
   },
   {
-    section: "Library",
-    items: [
-      {
-        to: "/library",
-        label: "Books Catalog",
-        icon: Library,
-        roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
-      },
-      {
-        to: "/library-circulation",
-        label: "Issue / Return",
-        icon: BookMarked,
-        roles: ["admin", "clerk", "supervisor", "teacher"],
-      },
-    ],
-  },
-  {
     section: "Daily",
     items: [
       {
@@ -157,22 +139,10 @@ export const NAV = [
         roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
       },
       {
-        to: "/ptm",
-        label: "PTM",
-        icon: UsersRound,
-        roles: ["admin", "clerk", "supervisor", "teacher", "parent"],
-      },
-      {
         to: "/calendar",
         label: "Calendar",
         icon: CalendarDays,
         roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
-      },
-      {
-        to: "/lesson-planning",
-        label: "Lesson Planning",
-        icon: NotebookPen,
-        roles: ["admin", "supervisor", "teacher"],
       },
       {
         to: "/logbook",
@@ -185,24 +155,6 @@ export const NAV = [
   {
     section: "Academic",
     items: [
-      {
-        to: "/exams",
-        label: "Exams",
-        icon: ClipboardList,
-        roles: ["admin", "clerk", "supervisor", "teacher"],
-      },
-      {
-        to: "/marks",
-        label: "Results / Marks",
-        icon: Award,
-        roles: ["admin", "clerk", "supervisor", "teacher"],
-      },
-      {
-        to: "/hall-tickets",
-        label: "Hall Tickets",
-        icon: FileBadge,
-        roles: ["admin", "clerk", "supervisor", "student", "parent"],
-      },
       {
         to: "/discipline",
         label: "Discipline",
@@ -221,6 +173,35 @@ export const NAV = [
         label: "Activities",
         icon: Trophy,
         roles: ["admin", "clerk", "supervisor", "teacher"],
+      },
+      {
+        to: "/ptm",
+        label: "PTM",
+        icon: UsersRound,
+        roles: ["admin", "clerk", "supervisor", "teacher", "parent"],
+      },
+    ],
+  },
+  {
+    section: "Exam",
+    items: [
+      {
+        to: "/exams",
+        label: "Exams",
+        icon: ClipboardList,
+        roles: ["admin", "clerk", "supervisor", "teacher"],
+      },
+      {
+        to: "/marks",
+        label: "Results / Marks",
+        icon: Award,
+        roles: ["admin", "clerk", "supervisor", "teacher"],
+      },
+      {
+        to: "/hall-tickets",
+        label: "Hall Tickets",
+        icon: FileBadge,
+        roles: ["admin", "clerk", "supervisor", "student", "parent"],
       },
     ],
   },
@@ -270,20 +251,14 @@ export const NAV = [
         roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
         badgeKey: "openComplaints",
       },
-      {
-        to: "/documents",
-        label: "Documents",
-        icon: FolderOpen,
-        roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
-      },
     ],
   },
   {
     section: "Administration",
     items: [
       {
-        to: "/users",
-        label: "Users / Staff",
+        to: "/staffs",
+        label: "Staff",
         icon: Users,
         roles: ["admin", "clerk", "supervisor"],
       },
@@ -299,12 +274,6 @@ export const NAV = [
         roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
       },
       { to: "/settings", label: "Settings", icon: Settings, roles: ["admin"] },
-      {
-        to: "/about",
-        label: "About App",
-        icon: Info,
-        roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
-      },
     ],
   },
 ]
