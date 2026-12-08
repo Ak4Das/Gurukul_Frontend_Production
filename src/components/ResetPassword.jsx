@@ -10,7 +10,6 @@ export const ResetPassword = ({ staff, onClose }) => {
     oldPassword: "",
     newPassword: "",
   })
-  console.log(formData)
 
   const [loading, setLoading] = useState(false)
 
@@ -43,7 +42,10 @@ export const ResetPassword = ({ staff, onClose }) => {
     setLoading(true)
 
     try {
-      await api.post(`/users/${r._id}/reset-password`, { newPassword })
+      await api.post(`/users/${staff._id}/reset-password`, {
+        oldPassword,
+        newPassword,
+      })
 
       setLoading(false)
 

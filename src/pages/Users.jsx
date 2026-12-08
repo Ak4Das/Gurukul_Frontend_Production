@@ -58,14 +58,18 @@ export default function Users() {
   const [filters, setFilters] = useState({ role: "", gender: "" })
   // controlling overlay modals on users page
   const [modal, setModal] = useState(null)
-  const [form, setForm] = useState(EMPTY)
   // Control mount or unmount confirm component
   const [confirmDel, setConfirmDel] = useState(null)
   // if add teacher btn clicked from dashboard then add user form will open with role as teacher
   const [params] = useSearchParams()
   const isAdmin = user?.role === "admin"
 
-  const load = () => api.get("/users").then(({ data }) => setRows(data))
+  const load = () =>
+    api
+      .get("/users", {
+        params: { role: ["admin", "clerk", "supervisor", "teacher"] },
+      })
+      .then(({ data }) => setRows(data))
 
   useEffect(() => {
     load()
@@ -74,7 +78,6 @@ export default function Users() {
   useEffect(() => {
     const add = params.get("add")
     if (add) {
-      setForm({ ...EMPTY, role: add === "1" ? "" : add })
       setModal({ type: "form" })
     }
   }, [params])
@@ -92,9 +95,6 @@ export default function Users() {
   const filtered = useMemo(
     () =>
       rows.filter((r) => {
-        if (r.role === "student" || r.role === "parent") {
-          return false
-        }
         if (tab !== "all" && r.status !== tab) {
           return false
         }
@@ -230,7 +230,6 @@ export default function Users() {
               className="act-edit"
               title="Edit"
               onClick={() => {
-                setForm({ ...EMPTY, ...r, password: "" })
                 setModal({ type: "form", data: r })
               }}
             >
@@ -259,7 +258,6 @@ export default function Users() {
           <button
             className="btn btn-green"
             onClick={() => {
-              setForm(EMPTY)
               setModal({ type: "form" })
             }}
           >
@@ -300,7 +298,7 @@ export default function Users() {
             value={filters.role}
             onChange={(e) => setFilters({ ...filters, role: e.target.value })}
           >
-            <option value="">Role</option>
+            <option value="">All Roles</option>
             {["admin", "clerk", "supervisor", "teacher"].map((x) => (
               <option key={x}>{x}</option>
             ))}
@@ -314,6 +312,7 @@ export default function Users() {
             <option value="">All Genders</option>
             <option>Male</option>
             <option>Female</option>
+            <option>Other</option>
           </select>
         </Field>
       </FilterBar>

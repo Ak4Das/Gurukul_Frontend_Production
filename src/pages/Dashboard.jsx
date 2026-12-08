@@ -144,7 +144,7 @@ function AdminDashboard({ stats, week, cur, navigate }) {
           icon={UserCog}
           value={stats.teachers}
           label="Teachers"
-          onAction={() => navigate("/users?add=teacher")}
+          onAction={() => navigate("/staffs?add=teacher")}
           actionLabel="+ Add Teacher"
         />
         <InfoCard
@@ -767,12 +767,6 @@ function TeacherDashboard({ navigate }) {
                 onClick={() => navigate("/marks")}
               >
                 <Award size={14} /> Enter Marks
-              </button>
-              <button
-                className={`${styles.btn} ${styles.btn_sm} ${styles.btn_blue}`}
-                onClick={() => navigate("/lesson-planning")}
-              >
-                <NotebookPen size={14} /> Lesson Plan
               </button>
               <button
                 className={`${styles.btn} ${styles.btn_sm} ${styles.btn_orange}`}

@@ -260,7 +260,7 @@ export const NAV = [
         to: "/staffs",
         label: "Staff",
         icon: Users,
-        roles: ["admin", "clerk", "supervisor"],
+        roles: ["admin", "clerk", "supervisor", "teacher"],
       },
     ],
   },
