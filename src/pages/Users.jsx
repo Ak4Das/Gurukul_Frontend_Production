@@ -20,6 +20,8 @@ import {
   Badge,
   Confirm,
 } from "../components/ui"
+import { useFormik } from "formik"
+import { userValidationSchema } from "../schema/User.schema"
 
 const EMPTY = {
   username: "",
@@ -47,19 +49,27 @@ const ROLE_COLORS = {
 
 export default function Users() {
   const { notify, user } = useApp()
+  // Primary state holding the array of user entities retrieved from the backend API.
   const [rows, setRows] = useState([])
+  // Controls UI tab filtering ("all", "active", "inactive", "suspended")
   const [tab, setTab] = useState("all")
-  const [filters, setFilters] = useState({ search: "", role: "", gender: "" })
+  // Controls users filter preferences
+  const [filters, setFilters] = useState({ role: "", gender: "" })
+  // controlling overlay modals on users page
   const [modal, setModal] = useState(null)
   const [form, setForm] = useState(EMPTY)
+  // Control mount or unmount confirm component
   const [confirmDel, setConfirmDel] = useState(null)
+  // if add teacher btn clicked from dashboard then add user form will open with role as teacher
   const [params] = useSearchParams()
   const isAdmin = user?.role === "admin"
 
   const load = () => api.get("/users").then(({ data }) => setRows(data))
+
   useEffect(() => {
     load()
   }, [])
+
   useEffect(() => {
     const add = params.get("add")
     if (add) {
@@ -81,34 +91,64 @@ export default function Users() {
   const filtered = useMemo(
     () =>
       rows.filter((r) => {
-        if (tab !== "all" && r.status !== tab) return false
-        if (filters.role && r.role !== filters.role) return false
-        if (filters.gender && r.gender !== filters.gender) return false
-        if (filters.search) {
-          const t = filters.search.toLowerCase()
-          if (
-            !`${r.username} ${r.fullName} ${r.email} ${r.mobile}`
-              .toLowerCase()
-              .includes(t)
-          )
-            return false
+        if (tab !== "all" && r.status !== tab) {
+          return false
+        }
+        if (filters.role && r.role !== filters.role) {
+          return false
+        }
+        if (filters.gender && r.gender !== filters.gender) {
+          return false
         }
         return true
       }),
     [rows, tab, filters],
   )
 
-  const save = async () => {
-    try {
-      if (modal.data?._id) await api.put(`/users/${modal.data._id}`, form)
-      else await api.post("/users", form)
-      notify("User saved")
-      setModal(null)
-      load()
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
+  const existingUser =
+    modal?.type === "form" && modal?.data
+      ? rows.find((row) => row._id === modal.data._id)
+      : null
+
+  const initialValues = {
+    username: existingUser?.username || "",
+    fullName: existingUser?.fullName || "",
+    email: existingUser?.email || "",
+    mobile: existingUser?.mobile || "",
+    password: existingUser?.password || "",
+    role: existingUser?.role || "",
+    gender: existingUser?.gender || "Male",
+    status: existingUser?.status || "active",
+    dob: existingUser?.dob || "",
+    qualification: existingUser?.qualification || "",
+    specialization: existingUser?.specialization || "",
+    address: existingUser?.address || "",
+    joined: new Date().toISOString().slice(0, 10),
   }
+
+  const formik = useFormik({
+    initialValues: initialValues,
+    validationSchema: userValidationSchema,
+    enableReinitialize: true,
+    onSubmit: async (values, action) => {
+      try {
+        if (modal.data?._id) {
+          await api.put(`/users/${modal.data._id}`, values)
+        } else {
+          await api.post("/users", values)
+        }
+        notify("User saved")
+        setModal(null)
+        load()
+        action.resetForm()
+      } catch (e) {
+        notify(errMsg(e), "error")
+      }
+    },
+  })
+
+  const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
+    formik
 
   const resetPassword = async (r) => {
     const newPassword = prompt(`New password for ${r.username}:`, "welcome123")
@@ -165,12 +205,6 @@ export default function Users() {
       render: (r) => <Badge value={r.status} />,
     },
     { key: "joined", label: "Joined" },
-    {
-      key: "lastLogin",
-      label: "Last Login",
-      render: (r) =>
-        r.lastLogin ? new Date(r.lastLogin).toLocaleString() : "N/A",
-    },
     {
       label: "Actions",
       sortable: false,
@@ -239,7 +273,7 @@ export default function Users() {
               setModal({ type: "form" })
             }}
           >
-            <Plus size={15} /> Add
+            <Plus size={15} /> Add User
           </button>
         )}
       </div>
@@ -270,30 +304,14 @@ export default function Users() {
         ]}
       />
 
-      <FilterBar
-        onClear={() => setFilters({ search: "", role: "", gender: "" })}
-      >
-        <Field label="Search">
-          <input
-            placeholder="Search users..."
-            value={filters.search}
-            onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-          />
-        </Field>
+      <FilterBar onClear={() => setFilters({ role: "", gender: "" })}>
         <Field label="Role">
           <select
             value={filters.role}
             onChange={(e) => setFilters({ ...filters, role: e.target.value })}
           >
-            <option value="">All Roles</option>
-            {[
-              "admin",
-              "clerk",
-              "supervisor",
-              "teacher",
-              "student",
-              "parent",
-            ].map((x) => (
+            <option value="">Role</option>
+            {["admin", "clerk", "supervisor", "teacher"].map((x) => (
               <option key={x}>{x}</option>
             ))}
           </select>
@@ -323,7 +341,11 @@ export default function Users() {
               <button className="btn btn-gray" onClick={() => setModal(null)}>
                 Cancel
               </button>
-              <button className="btn btn-green" onClick={save}>
+              <button
+                className="btn btn-green"
+                type="button"
+                onClick={handleSubmit}
+              >
                 {modal.data ? "Update User" : "Add User"}
               </button>
             </>
@@ -333,28 +355,52 @@ export default function Users() {
             <div className="form-section">Account</div>
             <Field label="Username" required>
               <input
-                value={form.username}
-                onChange={(e) => setForm({ ...form, username: e.target.value })}
+                name="username"
+                type="text"
+                value={values.username}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.username && touched.username ? (
+                <p className="error-text">{errors.username}</p>
+              ) : null}
             </Field>
             <Field label="Full Name" required>
               <input
-                value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                name="fullName"
+                type="text"
+                value={values.fullName}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.fullName && touched.fullName ? (
+                <p className="error-text">{errors.fullName}</p>
+              ) : null}
             </Field>
             <Field label="Email" required>
               <input
-                value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                name="email"
+                type="text"
+                value={values.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.email && touched.email ? (
+                <p className="error-text">{errors.email}</p>
+              ) : null}
             </Field>
             <Field label="Mobile" required>
               <input
-                value={form.mobile}
+                name="mobile"
+                type="text"
+                value={values.mobile}
                 placeholder="+91 300 0000000"
-                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.mobile && touched.mobile ? (
+                <p className="error-text">{errors.mobile}</p>
+              ) : null}
             </Field>
             <Field
               label={
@@ -363,79 +409,112 @@ export default function Users() {
               required={!modal.data}
             >
               <input
+                name="password"
                 type="password"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                value={values.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.password && touched.password ? (
+                <p className="error-text">{errors.password}</p>
+              ) : null}
             </Field>
             <Field label="Role" required>
               <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                name="role"
+                value={values.role}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
                 <option value="">Select role…</option>
-                {[
-                  "admin",
-                  "clerk",
-                  "teacher",
-                  "supervisor",
-                  "student",
-                  "parent",
-                ].map((x) => (
+                {["admin", "clerk", "teacher", "supervisor"].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
+              {errors.role && touched.role ? (
+                <p className="error-text">{errors.role}</p>
+              ) : null}
             </Field>
-            <Field label="Gender" required>
+            <Field label="Gender">
               <select
-                value={form.gender}
-                onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                name="gender"
+                value={values.gender}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
                 <option>Male</option>
                 <option>Female</option>
+                <option>Other</option>
               </select>
+              {errors.gender && touched.gender ? (
+                <p className="error-text">{errors.gender}</p>
+              ) : null}
             </Field>
             <Field label="Status">
               <select
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                name="status"
+                value={values.status}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
                 <option>active</option>
                 <option>inactive</option>
                 <option>suspended</option>
               </select>
+              {errors.status && touched.status ? (
+                <p className="error-text">{errors.status}</p>
+              ) : null}
             </Field>
             <div className="form-section">Personal & Professional</div>
-            <Field label="Date of Birth">
+            <Field label="Date of Birth" required>
               <input
+                name="dob"
                 type="date"
-                value={form.dob}
-                onChange={(e) => setForm({ ...form, dob: e.target.value })}
+                value={values.dob}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.dob && touched.dob ? (
+                <p className="error-text">{errors.dob}</p>
+              ) : null}
             </Field>
-            <Field label="Qualification">
+            <Field label="Qualification" required>
               <input
-                value={form.qualification}
+                name="qualification"
+                type="text"
+                value={values.qualification}
                 placeholder="e.g. M.Sc Mathematics"
-                onChange={(e) =>
-                  setForm({ ...form, qualification: e.target.value })
-                }
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.qualification && touched.qualification ? (
+                <p className="error-text">{errors.qualification}</p>
+              ) : null}
             </Field>
-            <Field label="Specialization">
+            <Field label="Specialization" required>
               <input
-                value={form.specialization}
+                name="specialization"
+                type="text"
+                value={values.specialization}
                 placeholder="e.g. Mathematics"
-                onChange={(e) =>
-                  setForm({ ...form, specialization: e.target.value })
-                }
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.specialization && touched.specialization ? (
+                <p className="error-text">{errors.specialization}</p>
+              ) : null}
             </Field>
-            <Field label="Address">
+            <Field label="Address" required>
               <input
-                value={form.address}
-                onChange={(e) => setForm({ ...form, address: e.target.value })}
+                name="address"
+                type="text"
+                value={values.address}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {errors.address && touched.address ? (
+                <p className="error-text">{errors.address}</p>
+              ) : null}
             </Field>
           </div>
         </Modal>

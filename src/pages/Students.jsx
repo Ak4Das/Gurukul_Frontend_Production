@@ -9,7 +9,6 @@ import {
   UsersRound,
   Pencil,
   Trash2,
-  Printer,
   FileText,
 } from "lucide-react"
 import { api, errMsg } from "../api"
@@ -42,7 +41,7 @@ export default function Students() {
     curriculum: "",
     hasAllergies: false,
   })
-  // controlling overlay modals on Admission page
+  // controlling overlay modals on Students page
   // {type: 'form'|'fees'|'attendance'|'results'|'parents'|'view', data}
   const [modal, setModal] = useState(null)
   // Control mount or unmount confirm component
@@ -220,13 +219,14 @@ export default function Students() {
               {r.firstName} {r.lastName}
             </b>
             <div className="small muted">
-              Roll {r.rollNo || "—"} {r.gender === "Female" ? "♀" : "♂"}
+              Roll {r.rollNo || "—"}
             </div>
           </div>
         </div>
       ),
       exportValue: (r) => `${r.firstName} ${r.lastName}`,
     },
+    { key: "gender", label: "Gender" },
     { key: "nationality", label: "Nationality" },
     {
       key: "curriculum",
@@ -958,7 +958,7 @@ export default function Students() {
         </Modal>
       )}
 
-      {/* Printable report card */}
+      {/* Report card */}
       {modal?.type === "reportcard" &&
         (() => {
           const s = modal.student
