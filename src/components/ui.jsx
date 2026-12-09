@@ -133,7 +133,7 @@ export function FilterBar({ children, onClear }) {
 }
 
 function plainValue(col, row) {
-  const value = row[col.key]
+  const value = col.value ? col.value(row) : row[col.key]
   return value == null ? "" : value
 }
 

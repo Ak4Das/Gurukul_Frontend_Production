@@ -29,11 +29,11 @@ import { useFormik } from "formik"
 export default function Admissions() {
   const { notify } = useApp()
   const { classes } = useLookups(["classes"])
-  // Registered students data
+  // Primary state holding the array of admission entities retrieved from the backend API.
   const [rows, setRows] = useState([])
-  // Selected status tab
+  // Controls UI tab filtering ("all", "registered", "admitted", "rejected")
   const [tab, setTab] = useState("all")
-  // Control mount or unmount of the floating pages on Admission page
+  // controlling overlay modals on Admission page
   const [modal, setModal] = useState(null)
   // Application reject reason
   const [reason, setReason] = useState("")
@@ -186,7 +186,6 @@ export default function Admissions() {
           {r.firstName} {r.lastName}
         </b>
       ),
-      exportValue: (r) => `${r.firstName} ${r.lastName}`,
     },
     { key: "gender", label: "Gender" },
     { key: "dob", label: "DOB" },
@@ -216,7 +215,6 @@ export default function Admissions() {
     {
       label: "Actions",
       sortable: false,
-      noExport: true,
       render: (r) => (
         <div className={`${styles.row_actions}`}>
           <button
@@ -620,7 +618,7 @@ export default function Admissions() {
             >
               <input
                 name="studentPassword"
-                type="text"
+                type="password"
                 value={enValues.studentPassword}
                 onChange={enHandleChange}
                 onBlur={enHandleBlur}
@@ -637,7 +635,7 @@ export default function Admissions() {
             >
               <input
                 name="parentPassword"
-                type="text"
+                type="password"
                 value={enValues.parentPassword}
                 onChange={enHandleChange}
                 onBlur={enHandleBlur}
@@ -669,7 +667,7 @@ export default function Admissions() {
                 name="transportRoute"
                 type="text"
                 value={enValues.transportRoute}
-                disabled={!enValues.transportRequired}
+                disabled={enValues.transportRequired === "no"}
                 onChange={enHandleChange}
                 onBlur={enHandleBlur}
               />
@@ -726,6 +724,7 @@ export default function Admissions() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g. Age criteria not met"
+              required
             />
           </Field>
         </Modal>

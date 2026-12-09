@@ -15,7 +15,6 @@ export const helpdeskTicketValidationSchema = Yup.object({
         "Academic",
         "Fees & Finance",
         "Transport",
-        "Library",
         "IT & Portal",
         "Hostel",
         "General Query",

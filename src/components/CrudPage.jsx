@@ -72,7 +72,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
   const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
     formik
 
-  console.log(values)
+  // console.log(values)
 
   //! const save = async () => {
   //!   try {

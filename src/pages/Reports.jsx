@@ -35,19 +35,11 @@ export default function Reports() {
     },
     {
       title: "Fee Collection Report",
-      desc: "All receipts with paid/partial/unpaid breakdown.",
+      desc: "All receipts.",
       icon: Wallet,
       to: "/fees",
       color: "green",
       stat: `${cur}${stats.todaysCollection.toLocaleString()} today`,
-    },
-    {
-      title: "Outstanding Dues",
-      desc: "Students with pending balances.",
-      icon: Wallet,
-      to: "/fees?tab=partial",
-      color: "red",
-      stat: `${cur}${stats.outstanding.toLocaleString()} outstanding`,
     },
     {
       title: "Attendance Report",

@@ -48,29 +48,6 @@ export function DailyAccounts() {
           {
             key: "description",
             label: "Description",
-            render: (r) => {
-              if (r.category === "Fees") {
-                return (
-                  <p>
-                    Receipt Number: <b>{r.receiptNumber}</b>, {r.description}
-                  </p>
-                )
-              } else if (r.category === "Supplies") {
-                return (
-                  <p>
-                    Item Name: <b>{r.itemName}</b>, {r.description}
-                  </p>
-                )
-              } else if (r.category === "Salary") {
-                return (
-                  <p>
-                    Slip Number: <b>{r.slipNumber}</b>, {r.description}
-                  </p>
-                )
-              } else {
-                return <p>{r.description}</p>
-              }
-            },
           },
           {
             key: "amount",

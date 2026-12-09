@@ -24,21 +24,6 @@ import { ResetPassword } from "../components/ResetPassword"
 import { useFormik } from "formik"
 import { userValidationSchema } from "../schema/User.schema"
 
-const EMPTY = {
-  username: "",
-  fullName: "",
-  email: "",
-  mobile: "",
-  password: "",
-  role: "",
-  gender: "Male",
-  dob: "",
-  qualification: "",
-  specialization: "",
-  address: "",
-  status: "active",
-}
-
 const ROLE_COLORS = {
   admin: "bg-navy",
   clerk: "bg-blue",

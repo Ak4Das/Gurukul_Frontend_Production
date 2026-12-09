@@ -5,7 +5,7 @@ export const feeStructureValidationSchema = Yup.object({
 
   category: Yup.string()
     .oneOf(
-      ["tuition", "transport", "exam", "admission", "library", "other"],
+      ["tuition", "transport", "exam", "admission", "other"],
       "Invalid fee category",
     )
     .required("Fee category is required"),

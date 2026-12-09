@@ -178,13 +178,6 @@ function AdminDashboard({ stats, week, cur, navigate }) {
           onClick={() => navigate("/fees")}
         />
         <InfoCard
-          color="red"
-          icon={AlertTriangle}
-          value={`${cur}${stats.outstanding.toLocaleString()}`}
-          label="Outstanding Balance"
-          onClick={() => navigate("/fees?tab=partial")}
-        />
-        <InfoCard
           color="orange"
           icon={UserCheck}
           value={`${stats.attendanceToday.present}/${stats.attendanceToday.marked}`}
@@ -368,13 +361,6 @@ function ClerkDashboard({ stats, cur, navigate }) {
           label="Today's Collection"
           onAction={() => navigate("/fees?add=1")}
           actionLabel="+ Record Payment"
-        />
-        <InfoCard
-          color="red"
-          icon={AlertTriangle}
-          value={`${cur}${stats.outstanding.toLocaleString()}`}
-          label="Outstanding Dues"
-          onClick={() => navigate("/fees?tab=partial")}
         />
         <InfoCard
           color="teal"
