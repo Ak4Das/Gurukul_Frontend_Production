@@ -17,6 +17,12 @@ export function FeeStructure() {
   const lookups = useLookups(["classes"])
   const { settings } = useApp()
   const cur = settings.currency || "₹"
+
+  function getClasses(classes, classId) {
+    const classObj = classes.find((cls) => cls._id === classId)
+    return `${classObj.name}${classObj.section}`
+  }
+
   return (
     <CrudPage
       lookups={lookups}
@@ -53,17 +59,6 @@ export function FeeStructure() {
             render: (r) => <Badge value={r.frequency} color="bg-purple" />,
           },
           {
-            key: "amount",
-            label: "Amount",
-            value: (r) => r.amount,
-            render: (r) => (
-              <b>
-                {cur}
-                {(r.amount || 0).toLocaleString()}
-              </b>
-            ),
-          },
-          {
             key: "status",
             label: "Status",
             render: (r) => <Badge value={r.status} />,
@@ -75,21 +70,14 @@ export function FeeStructure() {
             name: "category",
             label: "Category",
             type: "select",
-            options: [
-              "tuition",
-              "transport",
-              "exam",
-              "admission",
-              "library",
-              "other",
-            ],
+            options: ["tuition", "transport", "exam", "admission", "other"],
             required: true,
           },
           {
             name: "frequency",
             label: "Frequency",
             type: "select",
-            options: ["one time", "monthly", "quarterly", "annually"],
+            options: ["monthly", "annually"],
             default: "monthly",
           },
           { name: "amount", label: "Amount", type: "number", required: true },
@@ -111,6 +99,11 @@ export function FeeStructure() {
           },
         ],
         validationSchema: feeStructureValidationSchema,
+        viewFields: (r) =>
+          r.classIds.map((obj) => [
+            getClasses(lookups.classes, obj.classId),
+            `${cur}${obj.amount}`,
+          ]),
       }}
     />
   )

@@ -92,7 +92,6 @@ export function Helpdesk() {
               "Academic",
               "Fees & Finance",
               "Transport",
-              "Library",
               "IT & Portal",
               "Hostel",
               "General Query",
