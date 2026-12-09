@@ -10,7 +10,6 @@ import {
   Field,
   Modal,
   Badge,
-  Confirm,
   InfoCard,
 } from "../components/ui"
 import styles from "../style/Fees.module.css"
@@ -18,21 +17,24 @@ import styles from "../style/Fees.module.css"
 export default function Fees() {
   const { notify, settings, user } = useApp()
   const { students } = useLookups(["students"])
+  // Primary state holding the array of feeReceipts retrieved from the backend API.
   const [rows, setRows] = useState([])
+  // Controls UI tab filtering ("all", "paid", "refunded")
   const [tab, setTab] = useState("all")
+  // controlling overlay modals on fees page
   const [modal, setModal] = useState(null)
-  const [confirmDel, setConfirmDel] = useState(null)
   const [params] = useSearchParams()
   const cur = settings.currency || "₹"
 
-  // payment form state
+  // select studentId from dropdown to see the fee slip of that particular student
   const [studentId, setStudentId] = useState("")
+  // Hold response data coming from `/fees/compute/${studentId}` api
   const [computed, setComputed] = useState(null)
+  // Handle interactions on fee payment form
   const [pay, setPay] = useState({
     items: [],
     lateFee: 0,
     discount: 0,
-    amountPaid: 0,
     mode: "cash",
     remarks: "",
     date: new Date().toISOString().slice(0, 10),
@@ -42,10 +44,15 @@ export default function Fees() {
   useEffect(() => {
     load()
   }, [])
+
   useEffect(() => {
-    if (params.get("add")) openAdd()
+    if (params.get("add")) {
+      onOpen()
+    }
     const t = params.get("tab")
-    if (t) setTab(t)
+    if (t) {
+      setTab(t)
+    }
   }, [params])
 
   useEffect(() => {
@@ -57,9 +64,10 @@ export default function Fees() {
       setComputed(data)
       setPay((p) => ({
         ...p,
-        items: data.items
-          .filter((i) => i.frequency === "monthly")
-          .map((i) => ({ description: i.name, amount: i.amount })),
+        items: data.items.map((i) => ({
+          description: i.name,
+          amount: i.amount,
+        })),
       }))
     })
   }, [studentId])
@@ -68,8 +76,6 @@ export default function Fees() {
     () => ({
       all: rows.length,
       paid: rows.filter((r) => r.status === "paid").length,
-      partial: rows.filter((r) => r.status === "partial").length,
-      unpaid: rows.filter((r) => r.status === "unpaid").length,
       refunded: rows.filter((r) => r.status === "refunded").length,
     }),
     [rows],
@@ -78,24 +84,22 @@ export default function Fees() {
   const totalCollected = rows
     .filter((r) => r.status !== "refunded")
     .reduce((s, r) => s + (r.amountPaid || 0), 0)
-  const totalOutstanding = rows
-    .filter((r) => ["partial", "unpaid"].includes(r.status))
-    .reduce((s, r) => s + (r.balance || 0), 0)
 
   const filtered = tab === "all" ? rows : rows.filter((r) => r.status === tab)
 
   const subTotal = pay.items.reduce((s, i) => s + (Number(i.amount) || 0), 0)
+
   const amountDue =
     subTotal + (Number(pay.lateFee) || 0) - (Number(pay.discount) || 0)
 
-  const openAdd = () => {
+  // to open record fee payment form
+  const onOpen = () => {
     setStudentId("")
     setComputed(null)
     setPay({
       items: [],
       lateFee: 0,
       discount: 0,
-      amountPaid: 0,
       mode: "cash",
       remarks: "",
       date: new Date().toISOString().slice(0, 10),
@@ -105,7 +109,11 @@ export default function Fees() {
 
   const record = async () => {
     try {
-      const { data } = await api.post("/fees", { studentId, ...pay })
+      const { data } = await api.post("/fees", {
+        studentId,
+        ...pay,
+        amountPaid: amountDue,
+      })
       notify(`Payment recorded — ${data.receiptNo}`)
       setModal({ type: "receipt", data })
       load()
@@ -122,24 +130,6 @@ export default function Fees() {
     } catch (e) {
       notify(errMsg(e), "error")
     }
-  }
-
-  const printReceipt = () => {
-    const area = document.getElementById("receipt-print")
-    const w = window.open("", "_blank")
-    w.document.write(`<html><head><title>Fee Receipt</title><style>
-      body{font-family:Segoe UI,sans-serif;padding:30px;color:#1e293b;font-size:13px}
-      .receipt h1{font-size:22px;margin-bottom:4px}
-      .band{background:#0f2248;color:#fff;text-align:center;font-weight:700;letter-spacing:2px;padding:7px;margin:12px 0;font-size:13px}
-      table{width:100%;border-collapse:collapse;font-size:13px}
-      table.lines th{background:#0f2248;color:#fff;text-align:left;padding:7px 10px}
-      table.lines td{border-bottom:1px solid #e2e8f0;padding:7px 10px}
-      .sig-row{display:flex;justify-content:space-between;margin-top:55px;font-size:12px}
-      .sig-row span{border-top:1px solid #94a3b8;padding:5px 26px 0}
-      td{padding:3px 6px}
-    </style></head><body>${area.innerHTML}</body></html>`)
-    w.document.close()
-    setTimeout(() => w.print(), 300)
   }
 
   const columns = [
@@ -220,22 +210,6 @@ export default function Fees() {
           >
             <Eye size={15} />
           </button>
-          <button
-            className={`${styles.act_navy}`}
-            title="Print"
-            onClick={() =>
-              setModal({ type: "receipt", data: r, autoPrint: true })
-            }
-          >
-            <Printer size={15} />
-          </button>
-          <button
-            className={`${styles.act_green}`}
-            title="Email receipt"
-            onClick={() => notify(`Receipt ${r.receiptNo} emailed (demo)`)}
-          >
-            <Mail size={15} />
-          </button>
           {["admin", "clerk"].includes(user?.role) &&
             r.status !== "refunded" && (
               <button
@@ -246,15 +220,6 @@ export default function Fees() {
                 <Undo2 size={15} />
               </button>
             )}
-          {user?.role === "admin" && (
-            <button
-              className={`${styles.act_del}`}
-              title="Delete"
-              onClick={() => setConfirmDel(r)}
-            >
-              <Trash2 size={15} />
-            </button>
-          )}
         </div>
       ),
     },
@@ -269,7 +234,7 @@ export default function Fees() {
         <div className={`${styles.spacer}`} />
         <button
           className={`${styles.btn} ${styles.btn_green}`}
-          onClick={openAdd}
+          onClick={onOpen}
         >
           <Plus size={15} /> Record Payment
         </button>
@@ -281,12 +246,6 @@ export default function Fees() {
           icon={Wallet}
           value={`${cur}${totalCollected.toLocaleString()}`}
           label="Total Collected"
-        />
-        <InfoCard
-          color="red"
-          icon={Wallet}
-          value={`${cur}${totalOutstanding.toLocaleString()}`}
-          label="Outstanding"
         />
         <InfoCard
           color="navy"
@@ -302,18 +261,6 @@ export default function Fees() {
         tabs={[
           { key: "all", label: "All", count: counts.all, color: "navy" },
           { key: "paid", label: "Paid", count: counts.paid, color: "green" },
-          {
-            key: "partial",
-            label: "Partial",
-            count: counts.partial,
-            color: "orange",
-          },
-          {
-            key: "unpaid",
-            label: "Unpaid",
-            count: counts.unpaid,
-            color: "red",
-          },
           {
             key: "refunded",
             label: "Refunded",
@@ -369,135 +316,118 @@ export default function Fees() {
                   ))}
               </select>
             </Field>
-            {computed && (
-              <>
-                <div className={`${styles.form_section}`}>
-                  Fee Items ({computed.className})
-                </div>
-                <div className={`${styles.full}`}>
-                  {computed.items.map((i) => {
-                    const on = pay.items.some((x) => x.description === i.name)
-                    return (
-                      <label
-                        key={i.structureId}
-                        style={{
-                          display: "flex",
-                          gap: 9,
-                          alignItems: "center",
-                          padding: "6px 2px",
-                          fontSize: 13.5,
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={on}
-                          onChange={(e) => {
-                            setPay((p) => ({
-                              ...p,
-                              items: e.target.checked
-                                ? [
-                                    ...p.items,
-                                    { description: i.name, amount: i.amount },
-                                  ]
-                                : p.items.filter(
-                                    (x) => x.description !== i.name,
-                                  ),
-                            }))
+            {computed ? (
+              computed.status === "unpaid" ? (
+                <>
+                  <div className={`${styles.form_section}`}>
+                    Fee Items ({computed.className})
+                  </div>
+                  <div className={`${styles.full}`}>
+                    {computed.items.map((i) => {
+                      return (
+                        <label
+                          key={i.structureId}
+                          style={{
+                            display: "flex",
+                            gap: 9,
+                            alignItems: "center",
+                            padding: "6px 2px",
+                            fontSize: 13.5,
                           }}
-                        />
-                        <b>{i.name}</b>{" "}
-                        <Badge value={i.frequency} color="bg-gray" />
-                        <span style={{ marginLeft: "auto" }}>
-                          {cur}
-                          {i.amount.toLocaleString()}
-                        </span>
-                      </label>
-                    )
-                  })}
-                </div>
-                <Field label="Late Fee">
-                  <input
-                    type="number"
-                    value={pay.lateFee}
-                    onChange={(e) =>
-                      setPay({ ...pay, lateFee: e.target.value })
-                    }
-                  />
-                </Field>
-                <Field label="Discount">
-                  <input
-                    type="number"
-                    value={pay.discount}
-                    onChange={(e) =>
-                      setPay({ ...pay, discount: e.target.value })
-                    }
-                  />
-                </Field>
-                <div
-                  className={`${styles.full}`}
-                  style={{
-                    background: "var(--bg)",
-                    borderRadius: 8,
-                    padding: "10px 14px",
-                    fontSize: 14,
-                  }}
-                >
-                  Sub-total:{" "}
-                  <b>
-                    {cur}
-                    {subTotal.toLocaleString()}
-                  </b>{" "}
-                  &nbsp;+ Late fee:{" "}
-                  <b>
-                    {cur}
-                    {Number(pay.lateFee) || 0}
-                  </b>{" "}
-                  &nbsp;− Discount:{" "}
-                  <b>
-                    {cur}
-                    {Number(pay.discount) || 0}
-                  </b>
-                  &nbsp;= Amount Due:{" "}
-                  <b style={{ color: "var(--primary)", fontSize: 16 }}>
-                    {cur}
-                    {amountDue.toLocaleString()}
-                  </b>
-                </div>
-                <Field label="Amount Paid" required>
-                  <input
-                    type="number"
-                    value={pay.amountPaid}
-                    onChange={(e) =>
-                      setPay({ ...pay, amountPaid: e.target.value })
-                    }
-                  />
-                </Field>
-                <Field label="Payment Mode">
-                  <select
-                    value={pay.mode}
-                    onChange={(e) => setPay({ ...pay, mode: e.target.value })}
+                        >
+                          <input type="checkbox" checked={true} readOnly />
+                          <b>{i.name}</b>{" "}
+                          <Badge value={i.frequency} color="bg-gray" />
+                          <span style={{ marginLeft: "auto" }}>
+                            {cur}
+                            {i.amount.toLocaleString()}
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                  <Field label="Late Fee">
+                    <input
+                      type="number"
+                      value={pay.lateFee}
+                      onChange={(e) =>
+                        setPay({ ...pay, lateFee: e.target.value })
+                      }
+                    />
+                  </Field>
+                  <Field label="Discount">
+                    <input
+                      type="number"
+                      value={pay.discount}
+                      onChange={(e) =>
+                        setPay({ ...pay, discount: e.target.value })
+                      }
+                    />
+                  </Field>
+                  <div
+                    className={`${styles.full}`}
+                    style={{
+                      background: "var(--bg)",
+                      borderRadius: 8,
+                      padding: "10px 14px",
+                      fontSize: 14,
+                    }}
                   >
-                    {["cash", "online", "check", "upi", "card"].map((m) => (
-                      <option key={m}>{m}</option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Date">
-                  <input
-                    type="date"
-                    value={pay.date}
-                    onChange={(e) => setPay({ ...pay, date: e.target.value })}
-                  />
-                </Field>
-                <Field label="Remarks">
-                  <input
-                    value={pay.remarks}
-                    onChange={(e) =>
-                      setPay({ ...pay, remarks: e.target.value })
-                    }
-                  />
-                </Field>
-              </>
+                    Sub-total:{" "}
+                    <b>
+                      {cur}
+                      {subTotal.toLocaleString()}
+                    </b>{" "}
+                    &nbsp;+ Late fee:{" "}
+                    <b>
+                      {cur}
+                      {Number(pay.lateFee) || 0}
+                    </b>{" "}
+                    &nbsp;− Discount:{" "}
+                    <b>
+                      {cur}
+                      {Number(pay.discount) || 0}
+                    </b>
+                    &nbsp;= Amount Due:{" "}
+                    <b style={{ color: "var(--primary)", fontSize: 16 }}>
+                      {cur}
+                      {amountDue.toLocaleString()}
+                    </b>
+                  </div>
+                  <Field label="Amount Paid">
+                    <input type="number" value={amountDue} readOnly />
+                  </Field>
+                  <Field label="Payment Mode">
+                    <select
+                      value={pay.mode}
+                      onChange={(e) => setPay({ ...pay, mode: e.target.value })}
+                    >
+                      {["cash", "online", "check", "upi", "card"].map((m) => (
+                        <option key={m}>{m}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Date">
+                    <input
+                      type="date"
+                      value={pay.date}
+                      onChange={(e) => setPay({ ...pay, date: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Remarks">
+                    <input
+                      value={pay.remarks}
+                      onChange={(e) =>
+                        setPay({ ...pay, remarks: e.target.value })
+                      }
+                    />
+                  </Field>
+                </>
+              ) : (
+                <p>{`No fee due for ${computed.student.name} admission number ${computed.student.admissionNo}`}</p>
+              )
+            ) : (
+              ""
             )}
           </div>
         </Modal>
@@ -511,12 +441,6 @@ export default function Fees() {
           size="lg"
           onClose={() => setModal(null)}
         >
-          <button
-            className={`${styles.btn} ${styles.btn_navy} ${styles.mb} ${styles.no_print}`}
-            onClick={printReceipt}
-          >
-            <Printer size={15} /> Print A4
-          </button>
           <div id="receipt-print">
             <div className={`${styles.receipt}`}>
               <h1>{settings.schoolName || "School Name"}</h1>
@@ -653,23 +577,6 @@ export default function Fees() {
             </div>
           </div>
         </Modal>
-      )}
-
-      {confirmDel && (
-        <Confirm
-          message={`Delete receipt ${confirmDel.receiptNo}?`}
-          onNo={() => setConfirmDel(null)}
-          onYes={async () => {
-            try {
-              await api.delete(`/fees/${confirmDel._id}`)
-              notify("Receipt deleted")
-              load()
-            } catch (e) {
-              notify(errMsg(e), "error")
-            }
-            setConfirmDel(null)
-          }}
-        />
       )}
     </>
   )
