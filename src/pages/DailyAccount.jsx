@@ -8,7 +8,7 @@ import { useLookups } from "../hooks/useLookups"
 const STAFF = ["admin", "clerk", "supervisor"]
 
 export function DailyAccounts() {
-  const lookups = useLookups(["inventory"])
+  const lookups = useLookups(["inventory", "assets"])
   const { settings, user } = useApp()
   const cur = settings.currency || "₹"
   return (
@@ -45,7 +45,33 @@ export function DailyAccounts() {
             label: "Category",
             render: (r) => <Badge value={r.category} color="bg-gray" />,
           },
-          { key: "description", label: "Description" },
+          {
+            key: "description",
+            label: "Description",
+            render: (r) => {
+              if (r.category === "Fees") {
+                return (
+                  <p>
+                    Receipt Number: <b>{r.receiptNumber}</b>, {r.description}
+                  </p>
+                )
+              } else if (r.category === "Supplies") {
+                return (
+                  <p>
+                    Item Name: <b>{r.itemName}</b>, {r.description}
+                  </p>
+                )
+              } else if (r.category === "Salary") {
+                return (
+                  <p>
+                    Slip Number: <b>{r.slipNumber}</b>, {r.description}
+                  </p>
+                )
+              } else {
+                return <p>{r.description}</p>
+              }
+            },
+          },
           {
             key: "amount",
             label: "Amount",
@@ -106,7 +132,7 @@ export function DailyAccounts() {
           {
             name: "recordedBy",
             label: "Recorded By",
-            default: user?.fullName,
+            default: user?.username,
             required: true,
           },
           { name: "receiptNumber", label: "Receipt Number (For fees only)" },
@@ -117,7 +143,17 @@ export function DailyAccounts() {
             options: lookups.inventory.map((i) => i.name),
             default: "A4 Paper",
           },
-          { name: "slipNumber", label: "Slip Number (For salary only)", full: true },
+          {
+            name: "assetName",
+            label: "Asset Name (For maintenance only)",
+            type: "select",
+            options: lookups.assets.map((i) => i.name),
+            default: "School Bus — KA01 AB 1234",
+          },
+          {
+            name: "slipNumber",
+            label: "Slip Number (For salary only)",
+          },
           { name: "description", label: "Description", full: true },
         ],
         validationSchema: dailyAccountValidationSchema,

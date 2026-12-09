@@ -44,6 +44,15 @@ export const dailyAccountValidationSchema = Yup.object({
     })
     .default("A4 Paper"),
 
+  assetName: Yup.string()
+    .trim()
+    .when("category", {
+      is: (category) => category === "Maintenance",
+      then: (schema) => schema.required("Asset Name is required"),
+      otherwise: (schema) => schema.notRequired(),
+    })
+    .default("School Bus — KA01 AB 1234"),
+
   slipNumber: Yup.string()
     .trim()
     .when("category", {
