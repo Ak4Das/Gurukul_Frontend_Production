@@ -10,6 +10,7 @@ export function useLookups(keys = ["classes"]) {
     teachers: [],
     students: [],
     parents: [],
+    inventory:[]
   })
   const [loading, setLoading] = useState(true)
 

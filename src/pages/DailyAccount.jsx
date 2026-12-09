@@ -3,10 +3,12 @@ import CrudPage from "../components/CrudPage"
 import { Badge } from "../components/ui"
 import { useApp } from "../context/AppContext"
 import { dailyAccountValidationSchema } from "../schema/DailyAccount.schema"
+import { useLookups } from "../hooks/useLookups"
 
 const STAFF = ["admin", "clerk", "supervisor"]
 
 export function DailyAccounts() {
+  const lookups = useLookups(["inventory"])
   const { settings, user } = useApp()
   const cur = settings.currency || "₹"
   return (
@@ -107,6 +109,15 @@ export function DailyAccounts() {
             default: user?.fullName,
             required: true,
           },
+          { name: "receiptNumber", label: "Receipt Number (For fees only)" },
+          {
+            name: "itemName",
+            label: "Item Name (For supplies only)",
+            type: "select",
+            options: lookups.inventory.map((i) => i.name),
+            default: "A4 Paper",
+          },
+          { name: "slipNumber", label: "Slip Number (For salary only)", full: true },
           { name: "description", label: "Description", full: true },
         ],
         validationSchema: dailyAccountValidationSchema,
