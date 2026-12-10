@@ -30,16 +30,19 @@ import {
   Confirm,
 } from "../components/ui"
 import styles from "../style/Exams.module.css"
+import { useFormik } from "formik"
+import { examValidationSchema } from "../schema/Exam.schema"
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
 const EMPTY = {
   name: "",
-  type: "Unit Test",
-  academicYear: "2024-2025",
+  type: "Mock Test",
+  academicYear: "2026-2027",
   startDate: "",
   endDate: "",
   status: "scheduled",
+  classIds: [],
 }
 
 export default function Exams() {
@@ -48,7 +51,6 @@ export default function Exams() {
   const [rows, setRows] = useState([])
   const [tab, setTab] = useState("all")
   const [modal, setModal] = useState(null)
-  const [form, setForm] = useState(EMPTY)
   const [results, setResults] = useState(null)
   const [resultClass, setResultClass] = useState("")
   const [confirmDel, setConfirmDel] = useState(null)
@@ -70,19 +72,30 @@ export default function Exams() {
     [rows],
   )
 
-  const filtered = tab === "all" ? rows : rows.filter((r) => r.status === tab)
+  const formik = useFormik({
+    initialValues: EMPTY,
+    validationSchema: examValidationSchema,
+    onSubmit: async (values, { setSubmitting }) => {
+      try {
+        if (modal.data?._id) {
+          await api.put(`/exams/${modal.data._id}`, values)
+        } else {
+          await api.post("/exams", values)
+        }
 
-  const save = async () => {
-    try {
-      if (modal.data?._id) await api.put(`/exams/${modal.data._id}`, form)
-      else await api.post("/exams", form)
-      notify("Exam saved")
-      setModal(null)
-      load()
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
-  }
+        notify("Exam saved")
+        setModal(null)
+        formik.resetForm()
+        load()
+      } catch (e) {
+        notify(errMsg(e), "error")
+      } finally {
+        setSubmitting(false)
+      }
+    },
+  })
+
+  const filtered = tab === "all" ? rows : rows.filter((r) => r.status === tab)
 
   const publish = async (r) => {
     try {
@@ -158,7 +171,13 @@ export default function Exams() {
               className={`${styles.act_edit}`}
               title="Edit"
               onClick={() => {
-                setForm({ ...EMPTY, ...r })
+                formik.setValues({
+                  ...EMPTY,
+                  ...r,
+                  classIds: r.classIds?.map((id) => id.toString()) || [],
+                })
+
+                formik.setTouched({})
                 setModal({ type: "form", data: r })
               }}
             >
@@ -190,7 +209,7 @@ export default function Exams() {
           <button
             className={`${styles.btn} ${styles.btn_green}`}
             onClick={() => {
-              setForm(EMPTY)
+              formik.resetForm()
               setModal({ type: "form" })
             }}
           >
@@ -236,81 +255,174 @@ export default function Exams() {
         <Modal
           title={modal.data ? "Edit Exam" : "Create Exam"}
           icon={ClipboardList}
-          onClose={() => setModal(null)}
+          onClose={() => {
+            formik.resetForm()
+            setModal(null)
+          }}
           footer={
             <>
               <button
+                type="button"
                 className={`${styles.btn} ${styles.btn_gray}`}
-                onClick={() => setModal(null)}
+                onClick={() => {
+                  formik.resetForm()
+                  setModal(null)
+                }}
               >
                 Cancel
               </button>
+
               <button
+                type="button"
                 className={`${styles.btn} ${styles.btn_green}`}
-                onClick={save}
+                disabled={formik.isSubmitting}
+                onClick={formik.handleSubmit}
               >
-                {modal.data ? "Update Exam" : "Create Exam"}
+                {formik.isSubmitting
+                  ? "Saving..."
+                  : modal.data
+                    ? "Update Exam"
+                    : "Create Exam"}
               </button>
             </>
           }
         >
-          <div className={`${styles.form_grid}`}>
+          <div className="form-grid">
+            {/* Exam Name */}
             <Field label="Exam Name" required>
               <input
-                value={form.name}
-                placeholder="e.g. Unit Test 1"
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                name="name"
+                value={formik.values.name}
+                placeholder="e.g. Quarterly Examination"
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.name && formik.errors.name && (
+                <span className={styles.error}>{formik.errors.name}</span>
+              )}
             </Field>
-            <Field label="Type">
+
+            {/* Exam Type */}
+            <Field label="Type" required>
               <select
-                value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value })}
+                name="type"
+                value={formik.values.type}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               >
-                {[
-                  "Unit Test",
-                  "Quarterly",
-                  "Half Yearly",
-                  "Annual",
-                  "Mock Test",
-                ].map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
+                {["Quarterly", "Half Yearly", "Annual", "Mock Test"].map(
+                  (type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ),
+                )}
               </select>
+
+              {formik.touched.type && formik.errors.type && (
+                <span className={styles.error}>{formik.errors.type}</span>
+              )}
             </Field>
+
+            {/* Academic Year */}
             <Field label="Academic Year">
               <input
-                value={form.academicYear}
-                onChange={(e) =>
-                  setForm({ ...form, academicYear: e.target.value })
-                }
+                name="academicYear"
+                value={formik.values.academicYear}
+                placeholder="e.g. 2026-2027"
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.academicYear && formik.errors.academicYear && (
+                <span className={styles.error}>
+                  {formik.errors.academicYear}
+                </span>
+              )}
             </Field>
+
+            {/* Status */}
             <Field label="Status">
               <select
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                name="status"
+                value={formik.values.status}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               >
-                {["scheduled", "ongoing", "completed"].map((s) => (
-                  <option key={s}>{s}</option>
+                {["scheduled", "ongoing", "completed"].map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
                 ))}
               </select>
+
+              {formik.touched.status && formik.errors.status && (
+                <span className={styles.error}>{formik.errors.status}</span>
+              )}
             </Field>
+
+            {/* Start Date */}
             <Field label="Start Date" required>
               <input
                 type="date"
-                value={form.startDate}
-                onChange={(e) =>
-                  setForm({ ...form, startDate: e.target.value })
-                }
+                name="startDate"
+                value={formik.values.startDate}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.startDate && formik.errors.startDate && (
+                <span className={styles.error}>{formik.errors.startDate}</span>
+              )}
             </Field>
-            <Field label="End Date">
+
+            {/* End Date */}
+            <Field label="End Date" required>
               <input
                 type="date"
-                value={form.endDate}
-                onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+                name="endDate"
+                value={formik.values.endDate}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.endDate && formik.errors.endDate && (
+                <span className={styles.error}>{formik.errors.endDate}</span>
+              )}
+            </Field>
+
+            {/* Classes */}
+            <Field
+              label="Classes"
+              required
+              full={true}
+              hint="Hold Ctrl/Cmd to select multiple classes"
+            >
+              <select
+                name="classIds"
+                multiple
+                value={formik.values.classIds}
+                onChange={(e) => {
+                  const selectedIds = Array.from(
+                    e.target.selectedOptions,
+                    (option) => option.value,
+                  )
+
+                  formik.setFieldValue("classIds", selectedIds)
+                }}
+                onBlur={() => formik.setFieldTouched("classIds", true)}
+              >
+                {classes.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name} {c.section} ({c.academicYear})
+                  </option>
+                ))}
+              </select>
+
+              {formik.touched.classIds && formik.errors.classIds && (
+                <span className={styles.error}>{formik.errors.classIds}</span>
+              )}
             </Field>
           </div>
         </Modal>

@@ -155,10 +155,15 @@ table.data_table {
   color: #64748b;
   padding: 26px;
 }
-
+.error {
+  display: block;
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 12px;
+}
 
 @media (max-width: 900px) {
-  .form_grid{
+  .form_grid {
     grid-template-columns: 1fr;
   }
 }
