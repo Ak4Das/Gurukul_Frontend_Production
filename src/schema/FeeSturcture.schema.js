@@ -5,15 +5,10 @@ export const feeStructureValidationSchema = Yup.object({
 
   category: Yup.string()
     .oneOf(
-      ["tuition", "transport", "exam", "admission", "other"],
+      ["tuition", "transport", "exam", "admission", "lab", "activity", "other"],
       "Invalid fee category",
     )
     .required("Fee category is required"),
-
-  amount: Yup.number()
-    .typeError("Amount must be a number")
-    .required("Amount is required")
-    .min(0, "Amount cannot be negative"),
 
   frequency: Yup.string()
     .oneOf(
@@ -23,7 +18,15 @@ export const feeStructureValidationSchema = Yup.object({
     .default("monthly"),
 
   classIds: Yup.array()
-    .of(Yup.string().required("Class ID is required")) // Validate each element in array according to specified yup schema
+    .of(
+      Yup.object({
+        classId: Yup.string().required("Class ID is required"),
+        amount: Yup.number()
+          .typeError("Amount must be a number")
+          .min(0, "Amount cannot be negative")
+          .required("Amount is required"),
+      }),
+    ) // Validate each element in array according to specified yup schema
     .min(1, "At least one class is required")
     .required("Class IDs are required"), // checks value of field is array or not
 

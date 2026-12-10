@@ -16,14 +16,8 @@ import { feeStructureValidationSchema } from "../schema/FeeSturcture.schema"
 
 const STAFF = ["admin", "clerk", "supervisor"]
 
-const classOptions = (lk) =>
-  (lk.classes || []).map((c) => ({
-    value: c._id,
-    label: `${c.name} ${c.section} (${c.academicYear})`,
-  }))
-
-export function FeeStructure() {
-  const { notify, user } = useApp()
+export default function FeeStructure() {
+  const { notify, user, settings } = useApp()
   // Primary state holding the array of admission entities retrieved from the backend API.
   const [rows, setRows] = useState([])
   // Controls UI tab filtering ("all", "active", "inactive")
@@ -35,19 +29,15 @@ export function FeeStructure() {
   // Check user is authorize or not to perform write operations
   const canWrite = STAFF.includes(user?.role)
   const lookups = useLookups(["classes"])
-  const { settings } = useApp()
   const cur = settings.currency || "₹"
 
-  function getClasses(classes, classId) {
-    const classObj = classes.find((cls) => cls._id === classId)
-    return `${classObj.name}${classObj.section}`
+  function getClassName(classId) {
+    const c = (lookups.classes || []).find((cls) => cls._id === classId)
+    return `${c.name}${c.section} (${c.academicYear})`
   }
 
   const viewFields = (r) =>
-    r.classIds.map((obj) => [
-      getClasses(lookups.classes, obj.classId),
-      `${cur}${obj.amount}`,
-    ])
+    r.classIds.map((obj) => [getClassName(obj.classId), `${cur}${obj.amount}`])
 
   const load = () =>
     api
@@ -69,11 +59,13 @@ export function FeeStructure() {
 
   const initialValues = {
     name: "",
-    category: "",
+    category: "tuition",
     frequency: "monthly",
-    amount: "",
     status: "active",
-    classIds: [],
+    classIds: (lookups.classes || []).map((cls) => ({
+      classId: cls._id,
+      amount: 0,
+    })),
   }
 
   const formik = useFormik({
@@ -82,7 +74,6 @@ export function FeeStructure() {
     enableReinitialize: true,
     onSubmit: async (values, action) => {
       try {
-        values.postedBy = user.fullName
         if (modal.data?._id) {
           await api.put(`/fee-structures/${modal.data._id}`, values)
         } else {
@@ -98,8 +89,16 @@ export function FeeStructure() {
     },
   })
 
-  const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
-    formik
+  const {
+    values,
+    errors,
+    touched,
+    handleBlur,
+    handleChange,
+    setFieldValue,
+    setFieldTouched,
+    handleSubmit,
+  } = formik
 
   const columns = [
     { key: "name", label: "Fee Name", render: (r) => <b>{r.name}</b> },
@@ -222,7 +221,7 @@ export function FeeStructure() {
           }
         >
           <div className="form-grid">
-            <Field key="name" label="Fee Name" required={true} full={true}>
+            <Field key="name" label="Fee Name" required={true}>
               <input
                 type="text"
                 name="name"
@@ -245,6 +244,8 @@ export function FeeStructure() {
                 <option>transport</option>
                 <option>exam</option>
                 <option>admission</option>
+                <option>lab</option>
+                <option>activity</option>
                 <option>other</option>
               </select>
               {errors.category && touched.category ? (
@@ -265,18 +266,6 @@ export function FeeStructure() {
                 <p className="error-text">{errors.frequency}</p>
               ) : null}
             </Field>
-            <Field key="amount" label="Amount" required={true}>
-              <input
-                name="amount"
-                type="number"
-                value={values.amount}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              />
-              {errors.amount && touched.amount ? (
-                <p className="error-text">{errors.amount}</p>
-              ) : null}
-            </Field>
             <Field key="status" label="Status">
               <select
                 name="status"
@@ -291,30 +280,37 @@ export function FeeStructure() {
                 <p className="error-text">{errors.status}</p>
               ) : null}
             </Field>
-            <Field key="classIds" label="Class Ids" required={true} full={true}>
-              <select
-                name="classIds"
-                value={values.classIds}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                multiple
-              >
-                {(classOptions(lookups) || []).map((o) =>
-                  typeof o === "object" ? (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ) : (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ),
-                )}
-              </select>
-              {errors.classIds && touched.classIds ? (
-                <p className="error-text">{errors.classIds}</p>
-              ) : null}
+            <Field full={true}>
+              <p style={{ textTransform: "uppercase" }}>
+                <b>Set fee for every classes</b>
+              </p>
             </Field>
+            {values.classIds.map((obj) => {
+              const { classId, amount } = obj
+              return (
+                <Field key={classId} label={getClassName(classId)}>
+                  <input
+                    name={classId}
+                    type="number"
+                    defaultValue={amount}
+                    onChange={(selected) => {
+                      setFieldValue(
+                        "classIds",
+                        values.classIds.map((obj) => {
+                          if (obj.classId === classId) {
+                            obj.amount = selected
+                              ? Number(selected.target.value)
+                              : 0
+                          }
+                          return obj
+                        }),
+                      )
+                    }}
+                    onBlur={() => setFieldTouched("classIds", true)}
+                  />
+                </Field>
+              )
+            })}
           </div>
         </Modal>
       )}
