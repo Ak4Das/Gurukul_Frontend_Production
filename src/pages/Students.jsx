@@ -96,13 +96,13 @@ export default function Students() {
     formik.setValues({
       firstName: "",
       lastName: "",
-      gender: "male",
+      gender: "Male",
       dob: "",
       nationality: "Indian",
       languages: "",
       address: "",
       classId: "",
-      curriculum: "IB PYP",
+      curriculum: "CBSE",
       academicYear: "2026-2027",
       admissionDate: new Date().toISOString().slice(0, 10),
       status: "active",
@@ -129,13 +129,13 @@ export default function Students() {
   const initialValues = {
     firstName: student?.firstName || "",
     lastName: student?.lastName || "",
-    gender: student?.gender || "male",
+    gender: student?.gender || "Male",
     dob: student?.dob || "",
     nationality: student?.nationality || "Indian",
     languages: student?.languages || "",
     address: student?.address || "",
     classId: student?.classId || "",
-    curriculum: student?.curriculum || "IB PYP",
+    curriculum: student?.curriculum || "CBSE",
     academicYear: student?.academicYear || "2026-2027",
     admissionDate:
       student?.admissionDate || new Date().toISOString().slice(0, 10),
@@ -182,6 +182,8 @@ export default function Students() {
 
   const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
     formik
+    console.log(values)
+    console.log(errors)
 
   // Fetch data to show inside the model then call setModal
   const openQuick = async (type, r) => {
@@ -213,7 +215,6 @@ export default function Students() {
       label: "Student",
       render: (r) => (
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span className="badge bg-navy">S</span>
           <div>
             <b>
               {r.firstName} {r.lastName}
@@ -404,6 +405,7 @@ export default function Students() {
             <option value="">All Genders</option>
             <option>Male</option>
             <option>Female</option>
+            <option>Other</option>
           </select>
         </Field>
         <Field label="Curriculum">
@@ -414,10 +416,7 @@ export default function Students() {
             }
           >
             <option value="">All Curriculum</option>
-            <option>IB PYP</option>
             <option>CBSE</option>
-            <option>ICSE</option>
-            <option>State Board</option>
           </select>
         </Field>
         <Field label="Has Allergies">
@@ -497,9 +496,9 @@ export default function Students() {
                 onChange={handleChange}
                 onBlur={handleBlur}
               >
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
               </select>
             </Field>
             <Field label="Date of Birth" required>
@@ -524,7 +523,7 @@ export default function Students() {
                 placeholder="e.g. Indian"
               />
             </Field>
-            <Field label="Languages Spoken" required>
+            <Field label="Languages Spoken">
               <input
                 name="languages"
                 type="text"
@@ -576,10 +575,7 @@ export default function Students() {
                 onChange={handleChange}
                 onBlur={handleBlur}
               >
-                <option>IB PYP</option>
                 <option>CBSE</option>
-                <option>ICSE</option>
-                <option>State Board</option>
               </select>
             </Field>
             <Field label="academicYear">

@@ -30,6 +30,7 @@ import Students from "./pages/Students"
 import Users from "./pages/Users"
 import Fees from "./pages/Fees"
 import FeeStructure from "./pages/FeeStructure"
+import { DailyAccounts } from "./pages/DailyAccount"
 import { Notices } from "./pages/Notices"
 import { CalendarPage } from "./pages/Calender"
 import { Logbook } from "./pages/Logbook"
@@ -39,7 +40,6 @@ import { Activities } from "./pages/Activities"
 import { Helpdesk } from "./pages/Helpdesk"
 import { Complaints } from "./pages/Complaints"
 import { PTM } from "./pages/PTM"
-import { DailyAccounts } from "./pages/DailyAccount"
 
 function Protected({ children }) {
   const { user } = useApp()

@@ -75,10 +75,12 @@ export default function Admissions() {
     gender: registeredUser?.gender || "Male",
     dob: registeredUser?.dob || "",
     nationality: registeredUser?.nationality || "Indian",
-    curriculum: registeredUser?.curriculum || "IB PYP",
+    curriculum: registeredUser?.curriculum || "CBSE",
     classAppliedFor: registeredUser?.classAppliedFor || "",
     academicYear: registeredUser?.academicYear || "2026-2027",
     address: registeredUser?.address || "",
+    allergies: registeredUser?.allergies || "",
+    medicalNotes: registeredUser?.medicalNotes || "",
     parentName: registeredUser?.parentName || "",
     parentRelation: registeredUser?.parentRelation || "Father",
     parentMobile: registeredUser?.parentMobile || "",
@@ -421,10 +423,7 @@ export default function Admissions() {
                 onChange={regHandleChange}
                 onBlur={regHandleBlur}
               >
-                <option>IB PYP</option>
                 <option>CBSE</option>
-                <option>ICSE</option>
-                <option>State Board</option>
               </select>
               {regErrors.curriculum && regTouched.curriculum ? (
                 <p className={`${styles.errorText}`}>{regErrors.curriculum}</p>
@@ -475,6 +474,26 @@ export default function Admissions() {
               {regErrors.address && regTouched.address ? (
                 <p className={`${styles.errorText}`}>{regErrors.address}</p>
               ) : null}
+            </Field>
+            <div className={`${styles.form_section}`}>Medical Notes</div>
+            <Field label="Allergies">
+              <input
+                name="allergies"
+                type="text"
+                value={regValues.allergies}
+                onChange={regHandleChange}
+                onBlur={regHandleBlur}
+                placeholder="e.g. Peanuts"
+              />
+            </Field>
+            <Field label="Health Restrictions">
+              <input
+                name="medicalNotes"
+                type="text"
+                value={regValues.medicalNotes}
+                onChange={regHandleChange}
+                onBlur={regHandleBlur}
+              />
             </Field>
             <div className={`${styles.form_section}`}>
               Parent / Guardian Information

@@ -23,7 +23,9 @@ export const admissionSchema = Yup.object({
 
   nationality: Yup.string().trim().default("Indian"),
 
-  curriculum: Yup.string().trim().required("Curriculum is required"),
+  curriculum: Yup.string()
+    .oneOf(["CBSE"], "Invalid curriculum")
+    .default("CBSE"),
 
   classAppliedFor: Yup.string()
     .trim()

@@ -13,8 +13,8 @@ export const studentSchema = Yup.object({
     .max(50, "Last name must be at most 50 characters"),
 
   gender: Yup.string()
-    .oneOf(["male", "female", "other"], "Invalid gender")
-    .default("male"),
+    .oneOf(["Male", "Female", "Other"], "Invalid gender")
+    .default("Male"),
 
   dob: Yup.string()
     .required("Date of birth is required")
@@ -25,7 +25,7 @@ export const studentSchema = Yup.object({
 
   nationality: Yup.string().trim().default("Indian"),
 
-  languages: Yup.string().trim().required("Language is required"),
+  languages: Yup.string().trim().default(""),
 
   address: Yup.string()
     .trim()
@@ -35,8 +35,8 @@ export const studentSchema = Yup.object({
   classId: Yup.string().required("Class is required"),
 
   curriculum: Yup.string()
-    .oneOf(["IB PYP", "CBSE", "ICSE", "State Board"], "Invalid curriculum")
-    .default("IB PYP"),
+    .oneOf(["CBSE"], "Invalid curriculum")
+    .default("CBSE"),
 
   academicYear: Yup.string().default("2026-2027"),
 
