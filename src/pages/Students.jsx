@@ -38,7 +38,6 @@ export default function Students() {
   const [filters, setFilters] = useState({
     classId: "",
     gender: "",
-    curriculum: "",
     hasAllergies: false,
   })
   // controlling overlay modals on Students page
@@ -79,9 +78,6 @@ export default function Students() {
           return false
         }
         if (filters.gender && r.gender !== filters.gender) {
-          return false
-        }
-        if (filters.curriculum && r.curriculum !== filters.curriculum) {
           return false
         }
         if (filters.hasAllergies && !r.allergies) {
@@ -182,8 +178,6 @@ export default function Students() {
 
   const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
     formik
-    console.log(values)
-    console.log(errors)
 
   // Fetch data to show inside the model then call setModal
   const openQuick = async (type, r) => {
@@ -219,9 +213,7 @@ export default function Students() {
             <b>
               {r.firstName} {r.lastName}
             </b>
-            <div className="small muted">
-              Roll {r.rollNo || "—"}
-            </div>
+            <div className="small muted">Roll {r.rollNo || "—"}</div>
           </div>
         </div>
       ),
@@ -377,7 +369,6 @@ export default function Students() {
           setFilters({
             classId: "",
             gender: "",
-            curriculum: "",
             hasAllergies: false,
           })
         }
@@ -406,17 +397,6 @@ export default function Students() {
             <option>Male</option>
             <option>Female</option>
             <option>Other</option>
-          </select>
-        </Field>
-        <Field label="Curriculum">
-          <select
-            value={filters.curriculum}
-            onChange={(e) =>
-              setFilters({ ...filters, curriculum: e.target.value })
-            }
-          >
-            <option value="">All Curriculum</option>
-            <option>CBSE</option>
           </select>
         </Field>
         <Field label="Has Allergies">

@@ -21,7 +21,6 @@ const EMPTY = {
   academicYear: "2024-2025",
   capacity: 30,
   room: "",
-  classTeacherId: "",
   status: "active",
 }
 
@@ -93,11 +92,6 @@ export default function Classes() {
           </span>
         )
       },
-    },
-    {
-      key: "classTeacherId",
-      label: "Class Teacher",
-      value: (r) => teacherName(r.classTeacherId),
     },
     {
       key: "status",
@@ -239,21 +233,6 @@ export default function Classes() {
                 placeholder="e.g. Room 101"
                 onChange={(e) => setForm({ ...form, room: e.target.value })}
               />
-            </Field>
-            <Field label="Class Teacher">
-              <select
-                value={form.classTeacherId}
-                onChange={(e) =>
-                  setForm({ ...form, classTeacherId: e.target.value })
-                }
-              >
-                <option value="">Select teacher…</option>
-                {teachers.map((t) => (
-                  <option key={t._id} value={t._id}>
-                    {t.fullName}
-                  </option>
-                ))}
-              </select>
             </Field>
             <Field label="Status">
               <select

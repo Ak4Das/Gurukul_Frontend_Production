@@ -624,13 +624,7 @@ function TeacherDashboard({ navigate }) {
 
   return (
     <>
-      <GreetBar
-        subtitle={
-          data.classTeacherOf
-            ? `You are the class teacher of ${data.classTeacherOf}. Here's your day at a glance.`
-            : "Here's your teaching day at a glance."
-        }
-      />
+      <GreetBar subtitle="Here's your teaching day at a glance." />
       <div className={`${styles.kpi_grid}`}>
         <InfoCard
           color="navy"

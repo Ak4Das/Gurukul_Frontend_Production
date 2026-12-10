@@ -42,7 +42,6 @@ export default function Teachers() {
 
   const filtered = tab === "all" ? rows : rows.filter((r) => r.status === tab)
   const totalAssignments = rows.reduce((s, r) => s + r.assignmentCount, 0)
-  const classTeachers = rows.filter((r) => r.classTeacherOf).length
 
   const openManage = async (t) => {
     const { data } = await api.get("/teachers/assignments", {
@@ -129,22 +128,6 @@ export default function Teachers() {
       render: (r) => <Badge value={String(r.subjectCount)} color="bg-purple" />,
     },
     {
-      key: "classTeacherOf",
-      label: "Class Teacher Of",
-      render: (r) =>
-        r.classTeacherOf ? (
-          <span>
-            <Star
-              size={12}
-              style={{ color: "#f59e0b", verticalAlign: "-1px" }}
-            />{" "}
-            {r.classTeacherOf}
-          </span>
-        ) : (
-          <span className="muted">—</span>
-        ),
-    },
-    {
       key: "status",
       label: "Status",
       render: (r) => <Badge value={r.status} />,
@@ -173,7 +156,7 @@ export default function Teachers() {
           <button
             className="btn btn-green"
             title="Opens the user form with username & password fields"
-            onClick={() => navigate("/users?add=teacher")}
+            onClick={() => navigate("/staffs?add=teacher")}
           >
             <Plus size={15} /> Add Teacher
           </button>
@@ -202,7 +185,7 @@ export default function Teachers() {
         <InfoCard
           color="orange"
           icon={Star}
-          value={classTeachers}
+          value={rows.length}
           label="Class Teachers"
         />
       </div>
