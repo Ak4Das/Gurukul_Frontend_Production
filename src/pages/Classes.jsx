@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import {
   School,
@@ -14,28 +14,18 @@ import { useApp } from "../context/AppContext"
 import { useLookups } from "../hooks/useLookups"
 import { DataTable, Field, Modal, Badge, Confirm } from "../components/ui"
 import styles from "../style/Classes.module.css"
+import { useFormik } from "formik"
+import { classValidationSchema } from "../schema/Classes.schema.js"
 
 export default function Classes() {
   const { notify, settings, user } = useApp()
-  const { teachers, students } = useLookups(["teachers", "students"])
+  const { students } = useLookups(["students"])
   const [rows, setRows] = useState([])
   const [modal, setModal] = useState(null)
-  const [form, setForm] = useState(EMPTY)
   const [confirmDel, setConfirmDel] = useState(null)
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const canWrite = ["admin", "clerk", "supervisor"].includes(user?.role)
-
-  const load = () => api.get("/classes").then(({ data }) => setRows(data))
-  useEffect(() => {
-    load()
-  }, [])
-  useEffect(() => {
-    if (params.get("add")) {
-      setForm(EMPTY)
-      setModal({ type: "form" })
-    }
-  }, [params])
 
   const EMPTY = {
     name: "",
@@ -46,20 +36,53 @@ export default function Classes() {
     status: "active",
   }
 
-  const save = async () => {
-    try {
-      if (modal.data?._id) await api.put(`/classes/${modal.data._id}`, form)
-      else await api.post("/classes", form)
-      notify("Class saved")
-      setModal(null)
-      load()
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
-  }
+  const load = () => api.get("/classes").then(({ data }) => setRows(data))
+  useEffect(() => {
+    load()
+  }, [])
 
-  const teacherName = (id) =>
-    teachers.find((t) => t._id === id)?.fullName || "—"
+  useEffect(() => {
+    if (params.get("add")) {
+      setModal({ type: "form" })
+    }
+  }, [params])
+
+  const formik = useFormik({
+    initialValues: {
+      ...EMPTY,
+      ...(modal?.data || {}),
+      academicYear: modal?.data?.academicYear || settings.academicYear || "",
+    },
+    validationSchema: classValidationSchema,
+    enableReinitialize: true,
+    onSubmit: async (values, { setSubmitting }) => {
+      try {
+        if (modal.data?._id) {
+          await api.put(`/classes/${modal.data._id}`, values)
+        } else {
+          await api.post("/classes", values)
+        }
+        notify("Class saved")
+        setModal(null)
+        load()
+      } catch (e) {
+        notify(errMsg(e), "error")
+      } finally {
+        setSubmitting(false)
+      }
+    },
+  })
+
+  const {
+    values,
+    errors,
+    touched,
+    handleChange,
+    handleBlur,
+    isSubmitting,
+    submitForm,
+  } = formik
+
   const strength = (id) =>
     students.filter((s) => s.classId === id && s.status === "active").length
 
@@ -123,7 +146,6 @@ export default function Classes() {
               className={`${styles.act_edit}`}
               title="Edit"
               onClick={() => {
-                setForm({ ...EMPTY, ...r })
                 setModal({ type: "form", data: r })
               }}
             >
@@ -155,7 +177,6 @@ export default function Classes() {
           <button
             className={`${styles.btn} ${styles.btn_green}`}
             onClick={() => {
-              setForm(EMPTY)
               setModal({ type: "form" })
             }}
           >
@@ -180,10 +201,16 @@ export default function Classes() {
                 Cancel
               </button>
               <button
+                type="button"
                 className={`${styles.btn} ${styles.btn_green}`}
-                onClick={save}
+                onClick={submitForm}
+                disabled={isSubmitting}
               >
-                {modal.data ? "Update Class" : "Add Class"}
+                {isSubmitting
+                  ? "Saving..."
+                  : modal.data
+                    ? "Update Class"
+                    : "Add Class"}
               </button>
             </>
           }
@@ -195,53 +222,83 @@ export default function Classes() {
               hint="Class + Section + Year must be unique"
             >
               <input
-                value={form.name}
+                name="name"
+                value={values.name}
                 placeholder="e.g. Class 1"
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {touched.name && errors.name && (
+                <span className="small error-text"> {errors.name} </span>
+              )}
             </Field>
-            <Field label="Section" required>
+            <Field label="Section">
               <select
-                value={form.section}
-                onChange={(e) => setForm({ ...form, section: e.target.value })}
+                name="section"
+                value={values.section}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
-                {["A", "B", "C", "D", "E"].map((s) => (
-                  <option key={s}>{s}</option>
+                {["A", "B", "C", "D", "E"].map((section) => (
+                  <option key={section} value={section}>
+                    {section}
+                  </option>
                 ))}
               </select>
+              {touched.section && errors.section && (
+                <span className="small error-text"> {errors.section} </span>
+              )}
             </Field>
             <Field label="Academic Year" required>
               <input
-                value={form.academicYear}
-                onChange={(e) =>
-                  setForm({ ...form, academicYear: e.target.value })
-                }
+                name="academicYear"
+                value={values.academicYear}
+                placeholder="e.g. 2026-27"
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {touched.academicYear && errors.academicYear && (
+                <span className="small error-text">{errors.academicYear}</span>
+              )}
             </Field>
-            <Field label="Capacity">
+            <Field label="Capacity" required>
               <input
                 type="number"
-                value={form.capacity}
-                onChange={(e) =>
-                  setForm({ ...form, capacity: +e.target.value })
-                }
+                name="capacity"
+                value={values.capacity}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                min="1"
               />
+              {touched.capacity && errors.capacity && (
+                <span className="small error-text"> {errors.capacity} </span>
+              )}
             </Field>
-            <Field label="Location / Room">
+            <Field label="Room" required>
               <input
-                value={form.room}
+                name="room"
+                value={values.room}
                 placeholder="e.g. Room 101"
-                onChange={(e) => setForm({ ...form, room: e.target.value })}
+                onChange={handleChange}
+                onBlur={handleBlur}
               />
+              {touched.room && errors.room && (
+                <span className="small error-text"> {errors.room} </span>
+              )}
             </Field>
             <Field label="Status">
               <select
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                name="status"
+                value={values.status}
+                onChange={handleChange}
+                onBlur={handleBlur}
               >
-                <option>active</option>
-                <option>archived</option>
+                <option value="active">active</option>
+                <option value="archived">archived</option>
               </select>
+              {touched.status && errors.status && (
+                <span className="small error-text"> {errors.status} </span>
+              )}
             </Field>
           </div>
         </Modal>
