@@ -19,7 +19,6 @@ import Timetable from "./pages/Timetable"
 import Attendance from "./pages/Attendance"
 import Exams from "./pages/Exams"
 import Marks from "./pages/Marks"
-import HallTickets from "./pages/HallTickets"
 import Payroll from "./pages/Payroll"
 import Settings from "./pages/Settings"
 import Account from "./pages/Account"
@@ -34,11 +33,8 @@ import { DailyAccounts } from "./pages/DailyAccount"
 import { Notices } from "./pages/Notices"
 import { CalendarPage } from "./pages/Calender"
 import { Logbook } from "./pages/Logbook"
-import { Discipline } from "./pages/Discipline"
-import { Conduct } from "./pages/Conduct"
 import { Activities } from "./pages/Activities"
 import { Helpdesk } from "./pages/Helpdesk"
-import { Complaints } from "./pages/Complaints"
 import { PTM } from "./pages/PTM"
 
 function Protected({ children }) {
@@ -94,16 +90,12 @@ export default function App() {
             <Route path="/logbook" element={<Logbook />} />
             <Route path="/exams" element={<Exams />} />
             <Route path="/marks" element={<Marks />} />
-            <Route path="/hall-tickets" element={<HallTickets />} />
-            <Route path="/discipline" element={<Discipline />} />
-            <Route path="/conduct" element={<Conduct />} />
             <Route path="/activities" element={<Activities />} />
             <Route path="/fees" element={<Fees />} />
             <Route path="/payroll" element={<Payroll />} />
             <Route path="/daily-accounts" element={<DailyAccounts />} />
             <Route path="/fee-structure" element={<FeeStructure />} />
             <Route path="/helpdesk" element={<Helpdesk />} />
-            <Route path="/complaints" element={<Complaints />} />
             <Route path="/staffs" element={<Users />} />
             <Route path="/account" element={<Account />} />
             <Route path="/settings" element={<Settings />} />

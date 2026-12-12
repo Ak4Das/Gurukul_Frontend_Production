@@ -3,26 +3,29 @@ import * as Yup from "yup"
 export const enrollSchema = Yup.object({
   classId: Yup.string().required("Class is required"),
 
-  rollNo: Yup.string()
+  admissionDate: Yup.string()
+    .required("Admission date is required")
+    .matches(
+      /^\d{4}-\d{2}-\d{2}$/,
+      "Admission date must be in YYYY-MM-DD format",
+    ),
+
+  studentPassword: Yup.string()
     .trim()
-    .matches(/^\d+$/, "Roll number must contain only numbers")
-    .nullable(),
+    .min(6, "Student password must be at least 6 characters"),
 
-  admissionDate: Yup.date().typeError("Admission date must be a valid date"),
+  parentPassword: Yup.string()
+    .trim()
+    .min(6, "Parent password must be at least 6 characters"),
 
-  studentPassword: Yup.string().trim(),
-
-  parentPassword: Yup.string().trim(),
-
-  transportRequired: Yup.string().oneOf(
-    ["yes", "no"],
-    "Invalid transport option",
-  ),
+  transportRequired: Yup.string()
+    .oneOf(["yes", "no"], "Invalid transport option")
+    .required("Please select a transport option"),
 
   transportRoute: Yup.string()
     .trim()
     .when("transportRequired", {
-      is: "Yes",
+      is: "yes",
       then: (schema) => schema.required("Transport route is required"),
       otherwise: (schema) => schema.notRequired(),
     }),

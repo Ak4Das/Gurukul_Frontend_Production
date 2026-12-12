@@ -82,7 +82,7 @@ export default function Admissions() {
     allergies: registeredUser?.allergies || "",
     medicalNotes: registeredUser?.medicalNotes || "",
     parentName: registeredUser?.parentName || "",
-    parentRelation: registeredUser?.parentRelation || "Father",
+    parentRelation: registeredUser?.parentRelation || "Guardian",
     parentMobile: registeredUser?.parentMobile || "",
     parentEmail: registeredUser?.parentEmail || "",
     parentOccupation: registeredUser?.parentOccupation || "",
@@ -377,7 +377,7 @@ export default function Admissions() {
                 <p className={`${styles.errorText}`}>{regErrors.lastName}</p>
               ) : null}
             </Field>
-            <Field label="Gender" required>
+            <Field label="Gender">
               <select
                 name="gender"
                 value={regValues.gender}
@@ -416,7 +416,7 @@ export default function Admissions() {
                 <p className={`${styles.errorText}`}>{regErrors.nationality}</p>
               ) : null}
             </Field>
-            <Field label="Curriculum" required>
+            <Field label="Curriculum">
               <select
                 name="curriculum"
                 value={regValues.curriculum}
@@ -448,7 +448,7 @@ export default function Admissions() {
                 </p>
               ) : null}
             </Field>
-            <Field label="Academic Year" required>
+            <Field label="Academic Year">
               <input
                 name="academicYear"
                 type="text"
@@ -498,7 +498,7 @@ export default function Admissions() {
             <div className={`${styles.form_section}`}>
               Parent / Guardian Information
             </div>
-            <Field label="Parent Name">
+            <Field label="Parent Name" required>
               <input
                 name="parentName"
                 type="text"
@@ -517,6 +517,7 @@ export default function Admissions() {
                 onChange={regHandleChange}
                 onBlur={regHandleBlur}
               >
+                <option value="">Select</option>
                 <option>Father</option>
                 <option>Mother</option>
                 <option>Guardian</option>
@@ -527,7 +528,7 @@ export default function Admissions() {
                 </p>
               ) : null}
             </Field>
-            <Field label="Mobile">
+            <Field label="Mobile" required>
               <input
                 name="parentMobile"
                 type="text"
@@ -553,7 +554,7 @@ export default function Admissions() {
                 <p className={`${styles.errorText}`}>{regErrors.parentEmail}</p>
               ) : null}
             </Field>
-            <Field label="Occupation">
+            <Field label="Occupation" required>
               <input
                 name="parentOccupation"
                 type="text"

@@ -16,16 +16,22 @@ export const admissionSchema = Yup.object({
     .oneOf(["Male", "Female", "Other"], "Invalid gender")
     .required("Gender is required"),
 
-  dob: Yup.date()
-    .typeError("Date of birth must be a valid date")
-    .max(new Date(), "Date of birth cannot be in the future")
-    .required("Dob is required"),
+  dob: Yup.string()
+    .required("Date of birth is required")
+    .matches(
+      /^\d{4}-\d{2}-\d{2}$/,
+      "Date of birth must be in YYYY-MM-DD format",
+    )
+    .test("not-future", "Date of birth cannot be in the future", (value) => {
+      if (!value) return true
+      return value <= new Date().toISOString().slice(0, 10)
+    }),
 
   nationality: Yup.string().trim().default("Indian"),
 
   curriculum: Yup.string()
     .oneOf(["CBSE"], "Invalid curriculum")
-    .default("CBSE"),
+    .required("Curriculum is required"),
 
   classAppliedFor: Yup.string()
     .trim()
@@ -33,26 +39,42 @@ export const admissionSchema = Yup.object({
 
   academicYear: Yup.string()
     .required("Academic year is required")
-    .matches(/^\d{4}-\d{4}$/, "Academic year must be like 2024-2025"),
+    .matches(/^\d{4}-\d{4}$/, "Academic year must be like 2024-2025")
+    .test(
+      "valid-academic-year",
+      "Second year must be exactly one year after first year",
+      (value) => {
+        if (!value) return true
+
+        const [start, end] = value.split("-").map(Number)
+
+        return end === start + 1
+      },
+    ),
 
   address: Yup.string().trim().required("Address is required"),
+
+  allergies: Yup.string().trim(),
+
+  medicalNotes: Yup.string().trim(),
 
   parentName: Yup.string()
     .trim()
     .min(2, "Parent name must be at least 2 characters")
-    .max(100, "Parent name cannot exceed 100 characters"),
+    .max(100, "Parent name cannot exceed 100 characters")
+    .required("Guardian name is required"),
 
-  parentRelation: Yup.string().oneOf(
-    ["Father", "Mother", "Guardian"],
-    "Invalid parent relation",
-  ),
+  parentRelation: Yup.string()
+    .oneOf(["Father", "Mother", "Guardian"], "Invalid parent relation")
+    .default("Guardian"),
 
-  parentMobile: Yup.string().matches(
-    /^\+91\s\d{5}\s\d{5}$/,
-    "Mobile number must be like +91 93000 00001",
-  ),
+  parentMobile: Yup.string()
+    .trim()
+    .required("Guardian mobile number is required"),
 
   parentEmail: Yup.string().trim().email("Invalid email address"),
 
-  parentOccupation: Yup.string().trim(),
+  parentOccupation: Yup.string()
+    .trim()
+    .required("Guardian Occupation is required"),
 })
