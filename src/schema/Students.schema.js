@@ -14,18 +14,22 @@ export const studentSchema = Yup.object({
 
   gender: Yup.string()
     .oneOf(["Male", "Female", "Other"], "Invalid gender")
-    .default("Male"),
+    .required("Gender is required"),
 
   dob: Yup.string()
     .required("Date of birth is required")
     .matches(
       /^\d{4}-\d{2}-\d{2}$/,
       "Date of birth must be in YYYY-MM-DD format",
-    ),
+    )
+    .test("not-future", "Date of birth cannot be in the future", (value) => {
+      if (!value) return true
+      return value <= new Date().toISOString().slice(0, 10)
+    }),
 
-  nationality: Yup.string().trim().default("Indian"),
+  nationality: Yup.string().trim().required("Nationality is required"),
 
-  languages: Yup.string().trim().default(""),
+  languages: Yup.string().trim().required("Language is required"),
 
   address: Yup.string()
     .trim()
@@ -36,27 +40,44 @@ export const studentSchema = Yup.object({
 
   curriculum: Yup.string()
     .oneOf(["CBSE"], "Invalid curriculum")
-    .default("CBSE"),
+    .required("Curriculum is required"),
 
-  academicYear: Yup.string().default("2026-2027"),
+  academicYear: Yup.string()
+    .required("Academic year is required")
+    .matches(/^\d{4}-\d{4}$/, "Academic year must be like 2026-2027")
+    .test(
+      "valid-academic-year",
+      "Second year must be exactly one year after first year",
+      (value) => {
+        if (!value) return true
+
+        const [start, end] = value.split("-").map(Number)
+
+        return end === start + 1
+      },
+    ),
 
   admissionDate: Yup.string()
+    .required("Admission date is required")
     .matches(
       /^\d{4}-\d{2}-\d{2}$/,
       "Admission date must be in YYYY-MM-DD format",
     )
-    .default(new Date().toISOString().slice(0, 10)),
+    .test("not-future", "Admission date cannot be in the future", (value) => {
+      if (!value) return true
+      return value <= new Date().toISOString().slice(0, 10)
+    }),
 
   status: Yup.string()
     .oneOf(
       ["active", "inactive", "transferred", "passed-out", "suspended"],
       "Invalid status",
     )
-    .default("active"),
+    .required("Status is required"),
 
   transportRequired: Yup.string()
     .oneOf(["yes", "no"], "Invalid transport option")
-    .default("no"),
+    .required("Select whether you need transport or not"),
 
   transportRoute: Yup.string()
     .trim()
@@ -78,7 +99,7 @@ export const studentSchema = Yup.object({
       schema
         .required("Parent relation is required")
         .oneOf(
-          ["Father", "Mother", "Guardian", "Other"],
+          ["Father", "Mother", "Guardian"],
           "Invalid parent relation",
         ),
     otherwise: (schema) => schema.notRequired(),
@@ -98,16 +119,7 @@ export const studentSchema = Yup.object({
       otherwise: (schema) => schema.notRequired(),
     }),
 
-  parentEmail: Yup.string()
-    .trim()
-    .when("parentName", {
-      is: (value) => value?.trim(),
-      then: (schema) =>
-        schema
-          .required("Parent email is required")
-          .email("Enter a valid email address"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+  parentEmail: Yup.string().trim().email("Please enter a valid email"),
 
   parentOccupation: Yup.string()
     .trim()

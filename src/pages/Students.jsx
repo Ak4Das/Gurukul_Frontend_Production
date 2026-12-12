@@ -99,7 +99,7 @@ export default function Students() {
       address: "",
       classId: "",
       curriculum: "CBSE",
-      academicYear: "2026-2027",
+      academicYear: settings.academicYear || "",
       admissionDate: new Date().toISOString().slice(0, 10),
       status: "active",
       transportRequired: "no",
@@ -132,7 +132,7 @@ export default function Students() {
     address: student?.address || "",
     classId: student?.classId || "",
     curriculum: student?.curriculum || "CBSE",
-    academicYear: student?.academicYear || "2026-2027",
+    academicYear: student?.academicYear || settings.academicYear || "",
     admissionDate:
       student?.admissionDate || new Date().toISOString().slice(0, 10),
     status: student?.status || "active",
@@ -141,7 +141,7 @@ export default function Students() {
     allergies: student?.allergies || "",
     medicalNotes: student?.medicalNotes || "",
     parentName: student?.parentName || "",
-    parentRelation: student?.parentRelation || "Father",
+    parentRelation: student?.parentRelation || "",
     parentMobile: student?.parentMobile || "",
     parentEmail: student?.parentEmail || "",
     parentOccupation: student?.parentOccupation || "",
@@ -176,8 +176,15 @@ export default function Students() {
     },
   })
 
-  const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
-    formik
+  const {
+    values,
+    errors,
+    touched,
+    handleBlur,
+    handleChange,
+    setFieldValue,
+    handleSubmit,
+  } = formik
 
   // Fetch data to show inside the model then call setModal
   const openQuick = async (type, r) => {
@@ -469,7 +476,7 @@ export default function Students() {
                 onBlur={handleBlur}
               />
             </Field>
-            <Field label="Gender">
+            <Field label="Gender" required>
               <select
                 name="gender"
                 value={values.gender}
@@ -480,6 +487,9 @@ export default function Students() {
                 <option>Female</option>
                 <option>Other</option>
               </select>
+              {errors.gender && touched.gender ? (
+                <p className="error-text">{errors.gender}</p>
+              ) : null}
             </Field>
             <Field label="Date of Birth" required>
               <input
@@ -493,7 +503,7 @@ export default function Students() {
                 <p className="error-text">{errors.dob}</p>
               ) : null}
             </Field>
-            <Field label="Nationality / Citizenship">
+            <Field label="Nationality / Citizenship" required>
               <input
                 name="nationality"
                 type="text"
@@ -502,8 +512,11 @@ export default function Students() {
                 onBlur={handleBlur}
                 placeholder="e.g. Indian"
               />
+              {errors.nationality && touched.nationality ? (
+                <p className="error-text">{errors.nationality}</p>
+              ) : null}
             </Field>
-            <Field label="Languages Spoken">
+            <Field label="Languages Spoken" required>
               <input
                 name="languages"
                 type="text"
@@ -557,8 +570,11 @@ export default function Students() {
               >
                 <option>CBSE</option>
               </select>
+              {errors.curriculum && touched.curriculum ? (
+                <p className="error-text">{errors.curriculum}</p>
+              ) : null}
             </Field>
-            <Field label="academicYear">
+            <Field label="academicYear" required>
               <input
                 name="academicYear"
                 type="text"
@@ -566,8 +582,11 @@ export default function Students() {
                 onChange={handleChange}
                 onBlur={handleBlur}
               />
+              {errors.academicYear && touched.academicYear ? (
+                <p className="error-text">{errors.academicYear}</p>
+              ) : null}
             </Field>
-            <Field label="Admission Date">
+            <Field label="Admission Date" required>
               <input
                 name="admissionDate"
                 type="date"
@@ -575,6 +594,9 @@ export default function Students() {
                 onChange={handleChange}
                 onBlur={handleBlur}
               />
+              {errors.admissionDate && touched.admissionDate ? (
+                <p className="error-text">{errors.admissionDate}</p>
+              ) : null}
             </Field>
             {modal.data && (
               <Field label="Status">
@@ -594,6 +616,9 @@ export default function Students() {
                     <option key={s}>{s}</option>
                   ))}
                 </select>
+                {errors.status && touched.status ? (
+                  <p className="error-text">{errors.status}</p>
+                ) : null}
               </Field>
             )}
 
@@ -602,22 +627,39 @@ export default function Students() {
               <select
                 name="transportRequired"
                 value={values.transportRequired}
-                onChange={handleChange}
+                onChange={async (e) => {
+                  const value = e.target.value
+
+                  await setFieldValue("transportRequired", value)
+
+                  if (value === "no") {
+                    await setFieldValue("transportRoute", "")
+                  }
+                }}
                 onBlur={handleBlur}
               >
                 <option value="no">No</option>
                 <option value="yes">Yes</option>
               </select>
+              {errors.transportRequired && touched.transportRequired ? (
+                <p className="error-text">{errors.transportRequired}</p>
+              ) : null}
             </Field>
-            <Field label="Transport Route">
+            <Field
+              label="Transport Route"
+              required={values.transportRequired === "yes"}
+            >
               <input
                 name="transportRoute"
                 value={values.transportRoute}
-                disabled={!values.transportRequired}
+                disabled={values.transportRequired !== "yes"}
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="e.g. Route 2"
               />
+              {errors.transportRoute && touched.transportRoute ? (
+                <p className="error-text">{errors.transportRoute}</p>
+              ) : null}
             </Field>
 
             <div className="form-section">Medical Notes</div>
@@ -653,21 +695,26 @@ export default function Students() {
                     onBlur={handleBlur}
                   />
                 </Field>
-                <Field label="Relation">
+                <Field label="Relation" required={!!values.parentName}>
                   <select
                     name="parentRelation"
                     value={values.parentRelation}
                     onChange={handleChange}
                     onBlur={handleBlur}
                   >
+                    <option value="">Select</option>
                     <option>Father</option>
                     <option>Mother</option>
                     <option>Guardian</option>
                   </select>
+                  {errors.parentRelation && touched.parentRelation ? (
+                    <p className="error-text">{errors.parentRelation}</p>
+                  ) : null}
                 </Field>
                 <Field
                   label="Parent Mobile"
                   hint="Reuses existing parent if mobile matches"
+                  required={!!values.parentName}
                 >
                   <input
                     name="parentMobile"
@@ -676,6 +723,9 @@ export default function Students() {
                     onChange={handleChange}
                     onBlur={handleBlur}
                   />
+                  {errors.parentMobile && touched.parentMobile ? (
+                    <p className="error-text">{errors.parentMobile}</p>
+                  ) : null}
                 </Field>
                 <Field label="Parent Email">
                   <input
@@ -686,7 +736,7 @@ export default function Students() {
                     onBlur={handleBlur}
                   />
                 </Field>
-                <Field label="Parent Occupation">
+                <Field label="Parent Occupation" required={!!values.parentName}>
                   <input
                     name="parentOccupation"
                     type="text"
@@ -694,6 +744,9 @@ export default function Students() {
                     onChange={handleChange}
                     onBlur={handleBlur}
                   />
+                  {errors.parentOccupation && touched.parentOccupation ? (
+                    <p className="error-text">{errors.parentOccupation}</p>
+                  ) : null}
                 </Field>
 
                 <div className="form-section">Login Passwords</div>
@@ -703,11 +756,14 @@ export default function Students() {
                 >
                   <input
                     name="loginPassword"
-                    type="text"
+                    type="password"
                     value={values.loginPassword}
                     onChange={handleChange}
                     onBlur={handleBlur}
                   />
+                  {errors.loginPassword && touched.loginPassword ? (
+                    <p className="error-text">{errors.loginPassword}</p>
+                  ) : null}
                 </Field>
                 <Field
                   label="Parent Login Password"
@@ -715,11 +771,14 @@ export default function Students() {
                 >
                   <input
                     name="parentPassword"
-                    type="text"
+                    type="password"
                     value={values.parentPassword}
                     onChange={handleChange}
                     onBlur={handleBlur}
                   />
+                  {errors.parentPassword && touched.parentPassword ? (
+                    <p className="error-text">{errors.parentPassword}</p>
+                  ) : null}
                 </Field>
               </>
             )}

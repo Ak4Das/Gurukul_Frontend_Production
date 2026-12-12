@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react"
-import {
-  Settings as SettingsIcon,
-  Save,
-  Building2,
-} from "lucide-react"
+import { Settings as SettingsIcon, Save, Building2 } from "lucide-react"
 import { api, errMsg } from "../api"
 import { useApp } from "../context/AppContext"
 import { Field } from "../components/ui"
 
 export default function Settings() {
-  const { notify, loadSettings } = useApp()
+  const { notify, settings, loadSettings } = useApp()
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
 
@@ -24,7 +20,7 @@ export default function Settings() {
         website: "",
         timezone: "Asia/Kolkata",
         currency: "₹",
-        academicYear: "2024-2025",
+        academicYear: settings.academicYear || "",
         logoUrl: "",
         ...data,
       }),

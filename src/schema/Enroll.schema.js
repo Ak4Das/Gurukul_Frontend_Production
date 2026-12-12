@@ -8,7 +8,11 @@ export const enrollSchema = Yup.object({
     .matches(
       /^\d{4}-\d{2}-\d{2}$/,
       "Admission date must be in YYYY-MM-DD format",
-    ),
+    )
+    .test("not-future", "Admission date cannot be in the future", (value) => {
+      if (!value) return true
+      return value <= new Date().toISOString().slice(0, 10)
+    }),
 
   studentPassword: Yup.string()
     .trim()

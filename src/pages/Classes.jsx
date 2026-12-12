@@ -15,17 +15,8 @@ import { useLookups } from "../hooks/useLookups"
 import { DataTable, Field, Modal, Badge, Confirm } from "../components/ui"
 import styles from "../style/Classes.module.css"
 
-const EMPTY = {
-  name: "",
-  section: "A",
-  academicYear: "2024-2025",
-  capacity: 30,
-  room: "",
-  status: "active",
-}
-
 export default function Classes() {
-  const { notify, user } = useApp()
+  const { notify, settings, user } = useApp()
   const { teachers, students } = useLookups(["teachers", "students"])
   const [rows, setRows] = useState([])
   const [modal, setModal] = useState(null)
@@ -45,6 +36,15 @@ export default function Classes() {
       setModal({ type: "form" })
     }
   }, [params])
+
+  const EMPTY = {
+    name: "",
+    section: "A",
+    academicYear: settings.academicYear || "",
+    capacity: 30,
+    room: "",
+    status: "active",
+  }
 
   const save = async () => {
     try {

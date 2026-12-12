@@ -27,7 +27,7 @@ export const admissionSchema = Yup.object({
       return value <= new Date().toISOString().slice(0, 10)
     }),
 
-  nationality: Yup.string().trim().default("Indian"),
+  nationality: Yup.string().trim().required("Nationality is required"),
 
   curriculum: Yup.string()
     .oneOf(["CBSE"], "Invalid curriculum")
@@ -39,7 +39,7 @@ export const admissionSchema = Yup.object({
 
   academicYear: Yup.string()
     .required("Academic year is required")
-    .matches(/^\d{4}-\d{4}$/, "Academic year must be like 2024-2025")
+    .matches(/^\d{4}-\d{4}$/, "Academic year must be like 2026-2027")
     .test(
       "valid-academic-year",
       "Second year must be exactly one year after first year",
@@ -66,7 +66,7 @@ export const admissionSchema = Yup.object({
 
   parentRelation: Yup.string()
     .oneOf(["Father", "Mother", "Guardian"], "Invalid parent relation")
-    .default("Guardian"),
+    .required("Guardian relation is required"),
 
   parentMobile: Yup.string()
     .trim()

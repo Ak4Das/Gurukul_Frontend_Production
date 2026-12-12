@@ -35,18 +35,8 @@ import { examValidationSchema } from "../schema/Exam.schema"
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
-const EMPTY = {
-  name: "",
-  type: "Mock Test",
-  academicYear: "2026-2027",
-  startDate: "",
-  endDate: "",
-  status: "scheduled",
-  classIds: [],
-}
-
 export default function Exams() {
-  const { notify, user } = useApp()
+  const { notify, settings, user } = useApp()
   const { classes } = useLookups(["classes"])
   const [rows, setRows] = useState([])
   const [tab, setTab] = useState("all")
@@ -71,6 +61,16 @@ export default function Exams() {
     }),
     [rows],
   )
+
+  const EMPTY = {
+    name: "",
+    type: "Mock Test",
+    academicYear: settings.academicYear || "",
+    startDate: "",
+    endDate: "",
+    status: "scheduled",
+    classIds: [],
+  }
 
   const formik = useFormik({
     initialValues: EMPTY,

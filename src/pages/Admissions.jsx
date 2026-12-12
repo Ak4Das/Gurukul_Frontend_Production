@@ -27,7 +27,7 @@ import { enrollSchema } from "../schema/Enroll.schema.js"
 import { useFormik } from "formik"
 
 export default function Admissions() {
-  const { notify } = useApp()
+  const { notify, settings } = useApp()
   const { classes } = useLookups(["classes"])
   // Primary state holding the array of admission entities retrieved from the backend API.
   const [rows, setRows] = useState([])
@@ -77,7 +77,7 @@ export default function Admissions() {
     nationality: registeredUser?.nationality || "Indian",
     curriculum: registeredUser?.curriculum || "CBSE",
     classAppliedFor: registeredUser?.classAppliedFor || "",
-    academicYear: registeredUser?.academicYear || "2026-2027",
+    academicYear: registeredUser?.academicYear || settings.academicYear || "",
     address: registeredUser?.address || "",
     allergies: registeredUser?.allergies || "",
     medicalNotes: registeredUser?.medicalNotes || "",
@@ -341,6 +341,7 @@ export default function Admissions() {
               <button
                 className={`${styles.btn} ${styles.btn_green}`}
                 type="button"
+                disabled={Object.keys(regErrors).length !== 0}
                 onClick={regHandleSubmit}
               >
                 Save Registration
@@ -404,7 +405,7 @@ export default function Admissions() {
                 <p className={`${styles.errorText}`}>{regErrors.dob}</p>
               ) : null}
             </Field>
-            <Field label="Nationality">
+            <Field label="Nationality" required>
               <input
                 name="nationality"
                 type="text"
@@ -448,7 +449,7 @@ export default function Admissions() {
                 </p>
               ) : null}
             </Field>
-            <Field label="Academic Year">
+            <Field label="Academic Year" required>
               <input
                 name="academicYear"
                 type="text"
@@ -510,7 +511,7 @@ export default function Admissions() {
                 <p className={`${styles.errorText}`}>{regErrors.parentName}</p>
               ) : null}
             </Field>
-            <Field label="Relation">
+            <Field label="Relation" required>
               <select
                 name="parentRelation"
                 value={regValues.parentRelation}
@@ -590,7 +591,7 @@ export default function Admissions() {
                 type="button"
                 className={`${styles.btn} ${styles.btn_green}`}
                 onClick={enHandleSubmit}
-                disabled={!enValues.classId}
+                disabled={Object.keys(enErrors).length !== 0}
               >
                 <CheckCircle2 size={15} /> Confirm Admission
               </button>
@@ -670,7 +671,15 @@ export default function Admissions() {
               <select
                 name="transportRequired"
                 value={enValues.transportRequired}
-                onChange={enHandleChange}
+                onChange={async (e) => {
+                  const value = e.target.value
+
+                  await enFormik.setValues({
+                    ...enValues,
+                    transportRequired: value,
+                    transportRoute: value === "no" ? "" : enValues.transportRoute,
+                  })
+                }}
                 onBlur={enHandleBlur}
               >
                 <option value="no">No</option>
@@ -682,7 +691,7 @@ export default function Admissions() {
                 </p>
               ) : null}
             </Field>
-            <Field label="Transport Route">
+            <Field label="Transport Route" required={enValues.transportRequired === "yes"}>
               <input
                 name="transportRoute"
                 type="text"
@@ -690,6 +699,7 @@ export default function Admissions() {
                 disabled={enValues.transportRequired === "no"}
                 onChange={enHandleChange}
                 onBlur={enHandleBlur}
+                placeholder="e.g. Route 1"
               />
               {enErrors.transportRoute && enTouched.transportRoute ? (
                 <p className={`${styles.errorText}`}>
