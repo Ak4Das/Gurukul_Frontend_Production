@@ -32,6 +32,8 @@ export default function Parents() {
   const [modal, setModal] = useState(null)
   const [confirmDel, setConfirmDel] = useState(null)
   const [linkStudentId, setLinkStudentId] = useState("")
+  const [linking, setLinking] = useState(false)
+  const [confirmUnlink, setConfirmUnlink] = useState(null)
   const canWrite = ["admin", "clerk", "supervisor"].includes(user?.role)
 
   const load = () => api.get("/parents").then(({ data }) => setRows(data))
@@ -79,27 +81,39 @@ export default function Parents() {
     },
   })
 
+  useEffect(() => {
+    if (modal?.type !== "children") {
+      setLinkStudentId("")
+    }
+  }, [modal])
+
   const linkChild = async () => {
+    if (!linkStudentId || !modal?.data?._id) return
     try {
-      const s = students.find((x) => x._id === linkStudentId)
+      setLinking(true)
+      const s = students.find((x) => String(x._id) === String(linkStudentId))
       if (!s) return
       const parentIds = [...new Set([...(s.parentIds || []), modal.data._id])]
       await api.put(`/students/${s._id}`, { parentIds })
       notify(`Linked ${s.firstName} to ${modal.data.name}`)
       setLinkStudentId("")
-      reload()
+      await reload()
     } catch (e) {
       notify(errMsg(e), "error")
+    } finally {
+      setLinking(false)
     }
   }
 
   const unlinkChild = async (s) => {
     try {
       await api.put(`/students/${s._id}`, {
-        parentIds: (s.parentIds || []).filter((id) => id !== modal.data._id),
+        parentIds: (s.parentIds || []).filter(
+          (id) => String(id) !== String(modal.data._id),
+        ),
       })
       notify(`Unlinked ${s.firstName}`)
-      reload()
+      await reload()
     } catch (e) {
       notify(errMsg(e), "error")
     }
@@ -354,7 +368,7 @@ export default function Parents() {
               {canWrite && (
                 <button
                   className={`${styles.btn} ${styles.btn_xs} ${styles.btn_red}`}
-                  onClick={() => unlinkChild(s)}
+                  onClick={() => setConfirmUnlink(s)}
                 >
                   Unlink
                 </button>
@@ -383,7 +397,10 @@ export default function Parents() {
                   <option value="">Select student…</option>
                   {students
                     .filter(
-                      (s) => !(s.parentIds || []).includes(modal.data._id),
+                      (s) =>
+                        !(s.parentIds || []).some(
+                          (id) => String(id) === String(modal.data._id),
+                        ),
                     )
                     .map((s) => (
                       <option key={s._id} value={s._id}>
@@ -394,7 +411,7 @@ export default function Parents() {
               </Field>
               <button
                 className={`${styles.btn} ${styles.btn_navy} ${styles.btn_sm}`}
-                disabled={!linkStudentId}
+                disabled={!linkStudentId || linking}
                 onClick={linkChild}
               >
                 <Link2 size={14} /> Link
@@ -402,6 +419,17 @@ export default function Parents() {
             </div>
           )}
         </Modal>
+      )}
+
+      {confirmUnlink && (
+        <Confirm
+          message={`Unlink ${confirmUnlink.firstName} from ${modal.data.name}?`}
+          onNo={() => setConfirmUnlink(null)}
+          onYes={async () => {
+            await unlinkChild(confirmUnlink)
+            setConfirmUnlink(null)
+          }}
+        />
       )}
 
       {confirmDel && (
