@@ -3,12 +3,14 @@ import * as Yup from "yup"
 export const admissionSchema = Yup.object({
   firstName: Yup.string()
     .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
     .required("First name is required")
     .min(2, "First name must be at least 2 characters")
     .max(50, "First name cannot exceed 50 characters"),
 
   lastName: Yup.string()
     .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
     .min(2, "Last name must be at least 2 characters")
     .max(50, "Last name cannot exceed 50 characters"),
 
@@ -27,7 +29,10 @@ export const admissionSchema = Yup.object({
       return value <= new Date().toISOString().slice(0, 10)
     }),
 
-  nationality: Yup.string().trim().required("Nationality is required"),
+  nationality: Yup.string()
+    .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
+    .required("Nationality is required"),
 
   curriculum: Yup.string()
     .oneOf(["CBSE"], "Invalid curriculum")
@@ -38,6 +43,7 @@ export const admissionSchema = Yup.object({
     .required("Class applied for is required"),
 
   academicYear: Yup.string()
+    .trim()
     .required("Academic year is required")
     .matches(/^\d{4}-\d{4}$/, "Academic year must be like 2026-2027")
     .test(
@@ -60,6 +66,7 @@ export const admissionSchema = Yup.object({
 
   parentName: Yup.string()
     .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
     .min(2, "Parent name must be at least 2 characters")
     .max(100, "Parent name cannot exceed 100 characters")
     .required("Guardian name is required"),
@@ -70,11 +77,16 @@ export const admissionSchema = Yup.object({
 
   parentMobile: Yup.string()
     .trim()
+    .matches(
+      /^\+\d{1,3}(?: \d+)+$/,
+      "Mobile number must be '+<country code> <mobile number>' format",
+    )
     .required("Guardian mobile number is required"),
 
   parentEmail: Yup.string().trim().email("Invalid email address"),
 
   parentOccupation: Yup.string()
     .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
     .required("Guardian Occupation is required"),
 })

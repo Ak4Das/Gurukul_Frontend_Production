@@ -15,7 +15,7 @@ export const parentValidationSchema = Yup.object({
     .required("Mobile number is required")
     .matches(
       /^\+\d{1,3}(?: \d+)+$/,
-      "Mobile number must be '<country code> <half mobile number> <second half mobile number>' format",
+      "Mobile number must be '+<country code> <mobile number>' format",
     ),
 
   email: Yup.string()

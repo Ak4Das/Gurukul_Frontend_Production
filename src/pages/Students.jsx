@@ -172,6 +172,8 @@ export default function Students() {
         action.resetForm()
       } catch (e) {
         notify(errMsg(e), "error")
+      } finally {
+        action.setSubmitting(false)
       }
     },
   })
@@ -444,11 +446,18 @@ export default function Students() {
                 Cancel
               </button>
               <button
-                className="btn btn-green"
                 type="button"
+                className="btn btn-green"
+                disabled={
+                  Object.keys(errors).length !== 0 || formik.isSubmitting
+                }
                 onClick={handleSubmit}
               >
-                {modal.data ? "Update Student" : "Add Student"}
+                {formik.isSubmitting
+                  ? "Saving..."
+                  : modal.data
+                    ? "Update Student"
+                    : "Add Student"}
               </button>
             </>
           }

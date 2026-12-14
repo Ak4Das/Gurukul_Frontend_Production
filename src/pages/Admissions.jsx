@@ -105,6 +105,8 @@ export default function Admissions() {
         action.resetForm()
       } catch (e) {
         notify(errMsg(e), "error")
+      } finally {
+        action.setSubmitting(false)
       }
     },
   })
@@ -147,6 +149,8 @@ export default function Admissions() {
         action.resetForm()
       } catch (e) {
         notify(errMsg(e), "error")
+      } finally {
+        action.setSubmitting(false)
       }
     },
   })
@@ -341,10 +345,16 @@ export default function Admissions() {
               <button
                 className={`${styles.btn} ${styles.btn_green}`}
                 type="button"
-                disabled={Object.keys(regErrors).length !== 0}
+                disabled={
+                  Object.keys(regErrors).length !== 0 || formik.isSubmitting
+                }
                 onClick={regHandleSubmit}
               >
-                Save Registration
+                {formik.isSubmitting
+                  ? "Saving..."
+                  : modal.data
+                    ? "Update"
+                    : "Save Registration"}
               </button>
             </>
           }
@@ -591,7 +601,9 @@ export default function Admissions() {
                 type="button"
                 className={`${styles.btn} ${styles.btn_green}`}
                 onClick={enHandleSubmit}
-                disabled={Object.keys(enErrors).length !== 0}
+                disabled={
+                  Object.keys(enErrors).length !== 0 || enFormik.isSubmitting
+                }
               >
                 <CheckCircle2 size={15} /> Confirm Admission
               </button>
@@ -677,7 +689,8 @@ export default function Admissions() {
                   await enFormik.setValues({
                     ...enValues,
                     transportRequired: value,
-                    transportRoute: value === "no" ? "" : enValues.transportRoute,
+                    transportRoute:
+                      value === "no" ? "" : enValues.transportRoute,
                   })
                 }}
                 onBlur={enHandleBlur}
@@ -691,7 +704,10 @@ export default function Admissions() {
                 </p>
               ) : null}
             </Field>
-            <Field label="Transport Route" required={enValues.transportRequired === "yes"}>
+            <Field
+              label="Transport Route"
+              required={enValues.transportRequired === "yes"}
+            >
               <input
                 name="transportRoute"
                 type="text"

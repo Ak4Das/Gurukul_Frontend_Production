@@ -3,12 +3,14 @@ import * as Yup from "yup"
 export const studentSchema = Yup.object({
   firstName: Yup.string()
     .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
     .required("First name is required")
     .min(2, "First name must be at least 2 characters")
     .max(50, "First name must be at most 50 characters"),
 
   lastName: Yup.string()
     .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
     .min(2, "Last name must be at least 2 characters")
     .max(50, "Last name must be at most 50 characters"),
 
@@ -27,9 +29,15 @@ export const studentSchema = Yup.object({
       return value <= new Date().toISOString().slice(0, 10)
     }),
 
-  nationality: Yup.string().trim().required("Nationality is required"),
+  nationality: Yup.string()
+    .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
+    .required("Nationality is required"),
 
-  languages: Yup.string().trim().required("Language is required"),
+  languages: Yup.string()
+    .trim()
+    .matches(/^[A-Z]/, "First letter must be capital")
+    .required("Language is required"),
 
   address: Yup.string()
     .trim()
@@ -91,17 +99,16 @@ export const studentSchema = Yup.object({
 
   medicalNotes: Yup.string().trim().max(500, "Medical notes are too long"),
 
-  parentName: Yup.string().trim(),
+  parentName: Yup.string()
+    .trim()
+    .matches(/^[A-Z]/, "First letter must be capital"),
 
   parentRelation: Yup.string().when("parentName", {
     is: (value) => value?.trim(),
     then: (schema) =>
       schema
         .required("Parent relation is required")
-        .oneOf(
-          ["Father", "Mother", "Guardian"],
-          "Invalid parent relation",
-        ),
+        .oneOf(["Father", "Mother", "Guardian"], "Invalid parent relation"),
     otherwise: (schema) => schema.notRequired(),
   }),
 
@@ -113,8 +120,8 @@ export const studentSchema = Yup.object({
         schema
           .required("Parent mobile number is required")
           .matches(
-            /^\+91 \d{5} \d{5}$/,
-            "Mobile number must be in format +91 92000 00002",
+            /^\+\d{1,3}(?: \d+)+$/,
+            "Mobile number must be '+<country code> <mobile number>' format",
           ),
       otherwise: (schema) => schema.notRequired(),
     }),
