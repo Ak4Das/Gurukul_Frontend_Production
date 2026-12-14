@@ -22,7 +22,7 @@ import {
 } from "../components/ui"
 import { ResetPassword } from "../components/ResetPassword"
 import { useFormik } from "formik"
-import { userValidationSchema } from "../schema/User.schema"
+import { getUserValidationSchema } from "../schema/User.schema"
 
 const ROLE_COLORS = {
   admin: "bg-navy",
@@ -117,7 +117,7 @@ export default function Users() {
 
   const formik = useFormik({
     initialValues: initialValues,
-    validationSchema: userValidationSchema,
+    validationSchema: getUserValidationSchema(Boolean(modal?.data?._id)),
     enableReinitialize: true,
     onSubmit: async (values, action) => {
       try {
