@@ -146,6 +146,12 @@
   padding: 5px 11px;
   font-size: 12px;
 }
+.error {
+  display: block;
+  margin-top: 4px;
+  color: #dc2626;
+  font-size: 12px;
+}
 
 @media (max-width: 900px) {
   .form_grid {
