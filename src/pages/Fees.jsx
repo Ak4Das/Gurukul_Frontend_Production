@@ -13,6 +13,8 @@ import {
   InfoCard,
 } from "../components/ui"
 import styles from "../style/Fees.module.css"
+import { useFormik } from "formik"
+import { validationSchema } from "../schema/Fees.schema"
 
 export default function Fees() {
   const { notify, settings, user } = useApp()
@@ -25,20 +27,8 @@ export default function Fees() {
   const [modal, setModal] = useState(null)
   const [params] = useSearchParams()
   const cur = settings.currency || "₹"
-
-  // select studentId from dropdown to see the fee slip of that particular student
-  const [studentId, setStudentId] = useState("")
   // Hold response data coming from `/fees/compute/${studentId}` api
   const [computed, setComputed] = useState(null)
-  // Handle interactions on fee payment form
-  const [pay, setPay] = useState({
-    items: [],
-    lateFee: 0,
-    discount: 0,
-    mode: "cash",
-    remarks: "",
-    date: new Date().toISOString().slice(0, 10),
-  })
 
   const load = () => api.get("/fees").then(({ data }) => setRows(data))
   useEffect(() => {
@@ -55,23 +45,6 @@ export default function Fees() {
     }
   }, [params])
 
-  useEffect(() => {
-    if (!studentId) {
-      setComputed(null)
-      return
-    }
-    api.get(`/fees/compute/${studentId}`).then(({ data }) => {
-      setComputed(data)
-      setPay((p) => ({
-        ...p,
-        items: data.items.map((i) => ({
-          description: i.name,
-          amount: i.amount,
-        })),
-      }))
-    })
-  }, [studentId])
-
   const counts = useMemo(
     () => ({
       all: rows.length,
@@ -87,40 +60,89 @@ export default function Fees() {
 
   const filtered = tab === "all" ? rows : rows.filter((r) => r.status === tab)
 
-  const subTotal = pay.items.reduce((s, i) => s + (Number(i.amount) || 0), 0)
+  const subTotal = useMemo(() => {
+    if (!computed?.items) return 0
 
-  const amountDue =
-    subTotal + (Number(pay.lateFee) || 0) - (Number(pay.discount) || 0)
+    return computed?.items.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0,
+    )
+  })
 
-  // to open record fee payment form
-  const onOpen = () => {
-    setStudentId("")
-    setComputed(null)
-    setPay({
-      items: [],
+  const formik = useFormik({
+    initialValues: {
+      studentId: "",
       lateFee: 0,
       discount: 0,
       mode: "cash",
       remarks: "",
-      date: new Date().toISOString().slice(0, 10),
+    },
+
+    validationSchema: validationSchema(subTotal),
+
+    onSubmit: async (values) => {
+      try {
+        const { data } = await api.post("/fees", {
+          studentId: values.studentId,
+          lateFee: Number(values.lateFee),
+          discount: Number(values.discount),
+          mode: values.mode,
+          remarks: values.remarks.trim(),
+        })
+
+        notify(`Payment recorded — ${data.receiptNo}`)
+
+        setModal({
+          type: "receipt",
+          data,
+        })
+
+        await load()
+      } catch (e) {
+        notify(errMsg(e), "error")
+      }
+    },
+  })
+
+  useEffect(() => {
+    const studentId = formik.values.studentId
+
+    if (!studentId) {
+      setComputed(null)
+      return
+    }
+
+    api
+      .get(`/fees/compute/${studentId}`)
+      .then(({ data }) => {
+        setComputed(data)
+      })
+      .catch((e) => {
+        setComputed(null)
+        notify(errMsg(e), "error")
+      })
+  }, [formik.values.studentId])
+
+  // to open record fee payment form
+  const onOpen = () => {
+    formik.resetForm({
+      values: {
+        studentId: "",
+        lateFee: 0,
+        discount: 0,
+        mode: "cash",
+        remarks: "",
+      },
     })
+
+    setComputed(null)
     setModal({ type: "pay" })
   }
 
-  const record = async () => {
-    try {
-      const { data } = await api.post("/fees", {
-        studentId,
-        ...pay,
-        amountPaid: amountDue,
-      })
-      notify(`Payment recorded — ${data.receiptNo}`)
-      setModal({ type: "receipt", data })
-      load()
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
-  }
+  const lateFee = Number(formik.values.lateFee) || 0
+  const discount = Number(formik.values.discount) || 0
+
+  const amountDue = subTotal + lateFee - discount
 
   const refund = async (r) => {
     try {
@@ -288,11 +310,16 @@ export default function Fees() {
                 Cancel
               </button>
               <button
+                type="button"
                 className={`${styles.btn} ${styles.btn_green}`}
-                disabled={!studentId || pay.items.length === 0}
-                onClick={record}
+                disabled={
+                  !computed ||
+                  computed?.status === "paid" ||
+                  formik.isSubmitting
+                }
+                onClick={formik.handleSubmit}
               >
-                Record Payment
+                {formik.isSubmitting ? "Recording..." : "Record Payment"}
               </button>
             </>
           }
@@ -303,10 +330,13 @@ export default function Fees() {
           >
             <Field label="Student" required full>
               <select
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
+                name="studentId"
+                value={formik.values.studentId}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               >
                 <option value="">Select student…</option>
+
                 {students
                   .filter((s) => s.status === "active")
                   .map((s) => (
@@ -315,6 +345,10 @@ export default function Fees() {
                     </option>
                   ))}
               </select>
+
+              {formik.touched.studentId && formik.errors.studentId && (
+                <div className={styles.error_text}>{formik.errors.studentId}</div>
+              )}
             </Field>
             {computed ? (
               computed.status === "unpaid" ? (
@@ -336,7 +370,7 @@ export default function Fees() {
                           }}
                         >
                           <input type="checkbox" checked={true} readOnly />
-                          <b>{i.name}</b>{" "}
+                          <b>{i.name}</b>
                           <Badge value={i.frequency} color="bg-gray" />
                           <span style={{ marginLeft: "auto" }}>
                             {cur}
@@ -349,20 +383,34 @@ export default function Fees() {
                   <Field label="Late Fee">
                     <input
                       type="number"
-                      value={pay.lateFee}
-                      onChange={(e) =>
-                        setPay({ ...pay, lateFee: e.target.value })
-                      }
+                      min="0"
+                      name="lateFee"
+                      value={formik.values.lateFee}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
                     />
+
+                    {formik.touched.lateFee && formik.errors.lateFee && (
+                      <div className={styles.error_text}>
+                        {formik.errors.lateFee}
+                      </div>
+                    )}
                   </Field>
                   <Field label="Discount">
                     <input
                       type="number"
-                      value={pay.discount}
-                      onChange={(e) =>
-                        setPay({ ...pay, discount: e.target.value })
-                      }
+                      min="0"
+                      name="discount"
+                      value={formik.values.discount}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
                     />
+
+                    {formik.touched.discount && formik.errors.discount && (
+                      <div className={styles.error_text}>
+                        {formik.errors.discount}
+                      </div>
+                    )}
                   </Field>
                   <div
                     className={`${styles.full}`}
@@ -377,54 +425,73 @@ export default function Fees() {
                     <b>
                       {cur}
                       {subTotal.toLocaleString()}
-                    </b>{" "}
+                    </b>
                     &nbsp;+ Late fee:{" "}
                     <b>
                       {cur}
-                      {Number(pay.lateFee) || 0}
-                    </b>{" "}
+                      {lateFee}
+                    </b>
                     &nbsp;− Discount:{" "}
                     <b>
                       {cur}
-                      {Number(pay.discount) || 0}
+                      {discount}
                     </b>
                     &nbsp;= Amount Due:{" "}
-                    <b style={{ color: "var(--primary)", fontSize: 16 }}>
+                    <b
+                      style={{
+                        color: "var(--primary)",
+                        fontSize: 16,
+                      }}
+                    >
                       {cur}
                       {amountDue.toLocaleString()}
                     </b>
                   </div>
                   <Field label="Amount Paid">
-                    <input type="number" value={amountDue} readOnly />
+                    <input
+                      type="number"
+                      value={Math.max(amountDue, 0)}
+                      readOnly
+                    />
                   </Field>
                   <Field label="Payment Mode">
                     <select
-                      value={pay.mode}
-                      onChange={(e) => setPay({ ...pay, mode: e.target.value })}
+                      name="mode"
+                      value={formik.values.mode}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
                     >
-                      {["cash", "online", "check", "upi", "card"].map((m) => (
-                        <option key={m}>{m}</option>
-                      ))}
+                      <option value="cash">Cash</option>
+                      <option value="online">Online</option>
+                      <option value="check">Check</option>
+                      <option value="upi">UPI</option>
+                      <option value="card">Card</option>
                     </select>
-                  </Field>
-                  <Field label="Date">
-                    <input
-                      type="date"
-                      value={pay.date}
-                      onChange={(e) => setPay({ ...pay, date: e.target.value })}
-                    />
+
+                    {formik.touched.mode && formik.errors.mode && (
+                      <div className={styles.error_text}>{formik.errors.mode}</div>
+                    )}
                   </Field>
                   <Field label="Remarks">
                     <input
-                      value={pay.remarks}
-                      onChange={(e) =>
-                        setPay({ ...pay, remarks: e.target.value })
-                      }
+                      name="remarks"
+                      value={formik.values.remarks}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
                     />
+
+                    {formik.touched.remarks && formik.errors.remarks && (
+                      <div className={styles.error_text}>
+                        {formik.errors.remarks}
+                      </div>
+                    )}
                   </Field>
                 </>
               ) : (
-                <p>{`No fee due for ${computed.student.name} admission number ${computed.student.admissionNo}`}</p>
+                <p>
+                  No fee due for {computed.student.name} (Admission No:{" "}
+                  {computed.student.admissionNo})
+                </p>
               )
             ) : (
               ""
@@ -510,7 +577,7 @@ export default function Fees() {
                   )}
                   <tr>
                     <td style={{ textAlign: "right" }}>
-                      <b>AMOUNT PAID</b>
+                      <b>Payment Amount</b>
                     </td>
                     <td style={{ textAlign: "right" }}>
                       <b>{(modal.data.amountPaid || 0).toLocaleString()}</b>
