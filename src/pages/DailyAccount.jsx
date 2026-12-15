@@ -92,10 +92,8 @@ export function DailyAccounts() {
               "Donation",
               "Utilities",
               "Supplies",
-              "Maintenance",
               "Salary",
               "Transport",
-              "Other",
             ],
             default: "",
             required: true
@@ -114,13 +112,6 @@ export function DailyAccounts() {
             label: "Item Name (For supplies only)",
             type: "select",
             options: lookups.inventory.map((i) => i.name),
-            default: "",
-          },
-          {
-            name: "assetName",
-            label: "Asset Name (For maintenance only)",
-            type: "select",
-            options: lookups.assets.map((i) => i.name),
             default: "",
           },
           {

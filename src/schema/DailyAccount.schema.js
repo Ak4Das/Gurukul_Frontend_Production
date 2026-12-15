@@ -16,10 +16,8 @@ export const dailyAccountValidationSchema = Yup.object({
         "Donation",
         "Utilities",
         "Supplies",
-        "Maintenance",
         "Salary",
         "Transport",
-        "Other",
       ],
       "Invalid category",
     )
@@ -38,7 +36,6 @@ export const dailyAccountValidationSchema = Yup.object({
           [
             "Utilities",
             "Supplies",
-            "Maintenance",
             "Salary",
             "Transport",
           ].includes(category)
@@ -65,14 +62,6 @@ export const dailyAccountValidationSchema = Yup.object({
     .when("category", {
       is: (category) => category === "Supplies",
       then: (schema) => schema.required("Item Name is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-
-  assetName: Yup.string()
-    .trim()
-    .when("category", {
-      is: (category) => category === "Maintenance",
-      then: (schema) => schema.required("Asset Name is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
 
