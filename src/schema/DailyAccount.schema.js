@@ -23,9 +23,34 @@ export const dailyAccountValidationSchema = Yup.object({
       ],
       "Invalid category",
     )
-    .default("Other"),
+    .required("Category is required")
+    .test(
+      "category-type",
+      "Invalid category for selected account type",
+      function (category) {
+        const { type } = this.parent
 
-  description: Yup.string().default(""),
+        if (category === "Fees" || category === "Donation") {
+          return type === "income"
+        }
+
+        if (
+          [
+            "Utilities",
+            "Supplies",
+            "Maintenance",
+            "Salary",
+            "Transport",
+          ].includes(category)
+        ) {
+          return type === "expense"
+        }
+
+        return true
+      },
+    ),
+
+  description: Yup.string(),
 
   receiptNumber: Yup.string()
     .trim()
@@ -41,8 +66,7 @@ export const dailyAccountValidationSchema = Yup.object({
       is: (category) => category === "Supplies",
       then: (schema) => schema.required("Item Name is required"),
       otherwise: (schema) => schema.notRequired(),
-    })
-    .default("A4 Paper"),
+    }),
 
   assetName: Yup.string()
     .trim()
@@ -50,8 +74,7 @@ export const dailyAccountValidationSchema = Yup.object({
       is: (category) => category === "Maintenance",
       then: (schema) => schema.required("Asset Name is required"),
       otherwise: (schema) => schema.notRequired(),
-    })
-    .default("School Bus — KA01 AB 1234"),
+    }),
 
   slipNumber: Yup.string()
     .trim()
@@ -68,7 +91,5 @@ export const dailyAccountValidationSchema = Yup.object({
 
   mode: Yup.string()
     .oneOf(["cash", "online", "check", "upi", "card"], "Invalid payment mode")
-    .default("cash"),
-
-  recordedBy: Yup.string().required("Recorded by is required"),
+    .required("Payment mode is required"),
 })

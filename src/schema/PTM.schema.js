@@ -16,7 +16,7 @@ export const ptmValidationSchema = Yup.object({
 
   status: Yup.string()
     .oneOf(["scheduled", "completed", "cancelled"], "Invalid status")
-    .default("scheduled"),
+    .required("Status is required"),
 
   notes: Yup.string().trim().required("Notes are required"),
 })

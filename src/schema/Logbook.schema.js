@@ -3,9 +3,9 @@ import * as Yup from "yup"
 export const logbookValidationSchema = Yup.object({
   teacherName: Yup.string().trim(),
 
-  classId: Yup.string(),
+  classId: Yup.string().required("Class id is required"),
 
-  subjectId: Yup.string(),
+  subjectId: Yup.string().required("Subject is required"),
 
   date: Yup.string().matches(
     /^\d{4}-\d{2}-\d{2}$/,

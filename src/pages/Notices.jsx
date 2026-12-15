@@ -70,7 +70,8 @@ export function Notices() {
             label: "Status",
             type: "select",
             options: ["published", "draft"],
-            default: "published",
+            default: "",
+            required: true
           },
         ],
         validationSchema: noticeValidationSchema,

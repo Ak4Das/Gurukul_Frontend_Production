@@ -1,6 +1,4 @@
-import {
-  LifeBuoy,
-} from "lucide-react"
+import { LifeBuoy } from "lucide-react"
 import CrudPage from "../components/CrudPage"
 import { Badge } from "../components/ui"
 import { useApp } from "../context/AppContext"
@@ -97,14 +95,16 @@ export function Helpdesk() {
               "General Query",
               "Other",
             ],
-            default: "General Query",
+            default: "",
+            required: true,
           },
           {
             name: "priority",
             label: "Priority",
             type: "select",
             options: ["low", "medium", "high", "urgent"],
-            default: "medium",
+            default: "",
+            required: true,
           },
           {
             name: "raisedBy",
@@ -125,7 +125,8 @@ export function Helpdesk() {
             label: "Status",
             type: "select",
             options: ["open", "in progress", "resolved", "closed"],
-            default: "open",
+            default: "",
+            required: true,
           },
         ],
         validationSchema: helpdeskTicketValidationSchema,

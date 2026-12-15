@@ -8,15 +8,16 @@ export const noticeValidationSchema = Yup.object({
   date: Yup.string().matches(
     /^\d{4}-\d{2}-\d{2}$/,
     "Date must be in YYYY-MM-DD format",
-  ),
+  ).required("Date is required"),
 
-  status: Yup.string().oneOf(
-    ["draft", "published", "archived"],
-    "Invalid status",
-  ),
+  status: Yup.string()
+    .oneOf(["draft", "published", "archived"], "Invalid status")
+    .required("Status is required"),
 
-  audience: Yup.string().oneOf(
-    ["all", "students", "teachers", "parents", "staff"],
-    "Invalid audience",
-  ),
+  audience: Yup.string()
+    .oneOf(
+      ["all", "students", "teachers", "parents", "staff"],
+      "Invalid audience",
+    )
+    .required("Audience is required"),
 })

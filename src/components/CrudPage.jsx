@@ -13,7 +13,6 @@ export default function CrudPage({ cfg, lookups = {} }) {
   const [tab, setTab] = useState("all")
   // controlling overlay modals on Admission page
   const [modal, setModal] = useState(null)
-  //! const [form, setForm] = useState({})
   // Control mount or unmount confirm component
   const [confirmDel, setConfirmDel] = useState(null)
   // Check user is authorize or not to perform write operations
@@ -71,21 +70,6 @@ export default function CrudPage({ cfg, lookups = {} }) {
 
   const { values, errors, touched, handleBlur, handleChange, handleSubmit } =
     formik
-
-  // console.log(values)
-
-  //! const save = async () => {
-  //!   try {
-  //!     if (modal.data?._id)
-  //!       await api.put(`${cfg.endpoint}/${modal.data._id}`, form)
-  //!     else await api.post(cfg.endpoint, form)
-  //!     notify("Saved successfully")
-  //!     setModal(null)
-  //!     load()
-  //!   } catch (e) {
-  //!     notify(errMsg(e), "error")
-  //!   }
-  //! }
 
   const columns = [...cfg.columns]
   columns.push({
@@ -190,7 +174,6 @@ export default function CrudPage({ cfg, lookups = {} }) {
         >
           <div className="form-grid">
             {cfg.fields.map((f) => {
-              //! const set = (v) => setForm((prev) => ({ ...prev, [f.name]: v }))
               const options =
                 typeof f.options === "function" ? f.options(lookups) : f.options
               return (
@@ -204,12 +187,11 @@ export default function CrudPage({ cfg, lookups = {} }) {
                     {f.type === "select" ? (
                       <select
                         name={f.name}
-                        //! value={form[f.name] ?? ""}
                         value={values[f.name]}
-                        //! onChange={(e) => set(e.target.value)}
                         onChange={handleChange}
                         onBlur={handleBlur}
                       >
+                        <option value="">Select</option>
                         {(options || []).map((o) =>
                           typeof o === "object" ? (
                             <option key={o.value} value={o.value}>
@@ -226,18 +208,14 @@ export default function CrudPage({ cfg, lookups = {} }) {
                       <textarea
                         rows={3}
                         name={f.name}
-                        //! value={form[f.name] ?? ""}
                         value={values[f.name]}
-                        //! onChange={(e) => set(e.target.value)}
                         onChange={handleChange}
                         onBlur={handleBlur}
                       />
                     ) : f.type === "checkbox" ? (
                       <select
                         name={f.name}
-                        //! value={form[f.name] ? "yes" : "no"}
                         value={values[f.name]}
-                        //! onChange={(e) => set(e.target.value === "yes")}
                         onChange={handleChange}
                         onBlur={handleBlur}
                       >
@@ -268,15 +246,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
                       <input
                         type={f.type || "text"}
                         name={f.name}
-                        //! value={form[f.name] ?? ""}
                         value={values[f.name]}
-                        //! onChange={(e) =>
-                        //!   set(
-                        //!     f.type === "number"
-                        //!      ? e.target.valueAsNumber || e.target.value
-                        //!       : e.target.value,
-                        //!   )
-                        //! }
                         onChange={handleChange}
                         onBlur={handleBlur}
                         placeholder={f.placeholder}

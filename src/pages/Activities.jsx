@@ -1,6 +1,4 @@
-import {
-  Trophy,
-} from "lucide-react"
+import { Trophy } from "lucide-react"
 import CrudPage from "../components/CrudPage"
 import { Badge } from "../components/ui"
 import { useLookups } from "../hooks/useLookups"
@@ -72,7 +70,8 @@ export function Activities() {
             label: "Type",
             type: "select",
             options: ["Sports", "Cultural", "Academic", "Community", "Club"],
-            default: "Sports",
+            default: "",
+            required: true,
           },
           {
             name: "date",
@@ -86,7 +85,8 @@ export function Activities() {
             label: "Status",
             type: "select",
             options: ["scheduled", "completed", "cancelled"],
-            default: "scheduled",
+            default: "",
+            required: true,
           },
           {
             name: "classIds",

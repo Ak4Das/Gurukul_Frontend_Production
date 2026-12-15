@@ -67,7 +67,8 @@ export function PTM() {
             label: "Status",
             type: "select",
             options: ["scheduled", "completed", "cancelled"],
-            default: "scheduled",
+            default: "",
+            required:true
           },
           {
             name: "slots",

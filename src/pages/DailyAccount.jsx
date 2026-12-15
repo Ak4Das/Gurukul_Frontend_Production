@@ -80,7 +80,8 @@ export function DailyAccounts() {
             label: "Type",
             type: "select",
             options: ["income", "expense"],
-            default: "expense",
+            default: "",
+            required: true,
           },
           {
             name: "category",
@@ -96,7 +97,8 @@ export function DailyAccounts() {
               "Transport",
               "Other",
             ],
-            default: "Other",
+            default: "",
+            required: true
           },
           { name: "amount", label: "Amount", type: "number", required: true },
           {
@@ -106,26 +108,20 @@ export function DailyAccounts() {
             options: ["cash", "online", "check", "upi", "card"],
             default: "cash",
           },
-          {
-            name: "recordedBy",
-            label: "Recorded By",
-            default: user?.username,
-            required: true,
-          },
           { name: "receiptNumber", label: "Receipt Number (For fees only)" },
           {
             name: "itemName",
             label: "Item Name (For supplies only)",
             type: "select",
             options: lookups.inventory.map((i) => i.name),
-            default: "A4 Paper",
+            default: "",
           },
           {
             name: "assetName",
             label: "Asset Name (For maintenance only)",
             type: "select",
             options: lookups.assets.map((i) => i.name),
-            default: "School Bus — KA01 AB 1234",
+            default: "",
           },
           {
             name: "slipNumber",

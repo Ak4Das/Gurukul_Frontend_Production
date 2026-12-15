@@ -1,13 +1,9 @@
 import * as Yup from "yup"
 
 export const helpdeskTicketValidationSchema = Yup.object({
-  subject: Yup.string()
-    .trim()
-    .required("Subject is required"),
+  subject: Yup.string().trim().required("Subject is required"),
 
-  description: Yup.string()
-    .trim()
-    .required("Description is required"),
+  description: Yup.string().trim().required("Description is required"),
 
   category: Yup.string()
     .oneOf(
@@ -20,34 +16,23 @@ export const helpdeskTicketValidationSchema = Yup.object({
         "General Query",
         "Other",
       ],
-      "Invalid category"
+      "Invalid category",
     )
-    .default("General Query"),
+    .required("Category is required"),
 
   priority: Yup.string()
-    .oneOf(
-      ["low", "medium", "high", "urgent"],
-      "Invalid priority"
-    )
-    .default("medium"),
+    .oneOf(["low", "medium", "high", "urgent"], "Invalid priority")
+    .required("Priority is required"),
 
   status: Yup.string()
-    .oneOf(
-      ["open", "in progress", "resolved", "closed"],
-      "Invalid status"
-    )
-    .default("open"),
+    .oneOf(["open", "in progress", "resolved", "closed"], "Invalid status")
+    .required("Status is required"),
 
-  raisedBy: Yup.string()
-    .required("Raised by is required"),
+  raisedBy: Yup.string().required("Raised by is required"),
 
   role: Yup.string()
-    .oneOf(
-      ["student", "parent", "teacher", "staff", "admin"],
-      "Invalid role"
-    ),
+    .oneOf(["student", "parent", "teacher", "staff", "admin"], "Invalid role")
+    .required("Role is required"),
 
-  assignedTo: Yup.string()
-    .trim()
-    .required("Assigned to is required"),
+  assignedTo: Yup.string().trim().required("Assigned to is required"),
 })

@@ -9,7 +9,7 @@ export const activityValidationSchema = Yup.object({
       ["Sports", "Cultural", "Academic", "Community", "Club"],
       "Invalid type",
     )
-    .default("Sports"),
+    .required("Activity type is required"),
 
   date: Yup.string()
     .matches(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
@@ -27,7 +27,7 @@ export const activityValidationSchema = Yup.object({
       ["scheduled", "in_progress", "completed", "cancelled"],
       "Invalid status",
     )
-    .default("scheduled"),
+    .required("Status is required"),
 
   description: Yup.string().trim().default(""),
 })

@@ -1,6 +1,4 @@
-import {
-  BookMarked,
-} from "lucide-react"
+import { BookMarked } from "lucide-react"
 import CrudPage from "../components/CrudPage"
 import { useLookups, className } from "../hooks/useLookups"
 import { useApp } from "../context/AppContext"
@@ -64,14 +62,16 @@ export function Logbook() {
             label: "Class",
             type: "select",
             options: classOptions,
-            default: lookups.classes[0]?._id,
+            default: "",
+            required: true,
           },
           {
             name: "subjectId",
             label: "Subject",
             type: "select",
             options: subjectOptions,
-            default: lookups.subjects[0]?._id,
+            default: "",
+            required: true,
           },
           {
             name: "topicCovered",
