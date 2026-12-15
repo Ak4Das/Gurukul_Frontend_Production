@@ -100,6 +100,14 @@ export default function FeeStructure() {
     handleSubmit,
   } = formik
 
+  const closeFormModal = () => {
+    formik.resetForm({
+      values: initialValues,
+    })
+
+    setModal(null)
+  }
+
   const columns = [
     { key: "name", label: "Fee Name", render: (r) => <b>{r.name}</b> },
     {
@@ -167,7 +175,10 @@ export default function FeeStructure() {
           <button
             className="btn btn-green"
             onClick={() => {
-              formik.setValues(initialValues)
+              formik.resetForm({
+                values: initialValues,
+              })
+
               setModal({ type: "form" })
             }}
           >
@@ -203,11 +214,11 @@ export default function FeeStructure() {
         <Modal
           title={`${modal.data ? "Edit" : "Add"} — Fee Structure`}
           icon={Receipt}
-          onClose={() => setModal(null)}
+          onClose={closeFormModal}
           size="lg"
           footer={
             <>
-              <button className="btn btn-gray" onClick={() => setModal(null)}>
+              <button className="btn btn-gray" onClick={closeFormModal}>
                 Cancel
               </button>
               <button
@@ -284,33 +295,53 @@ export default function FeeStructure() {
               <p style={{ textTransform: "uppercase" }}>
                 <b>Set fee for every classes</b>
               </p>
+              {errors.classIds && typeof errors.classIds === "string" ? (
+                <p className="error-text">{errors.classIds}</p>
+              ) : null}
             </Field>
-            {values.classIds.map((obj) => {
-              const { classId, amount } = obj
-              return (
-                <Field key={classId} label={getClassName(classId)}>
-                  <input
-                    name={classId}
-                    type="number"
-                    defaultValue={amount}
-                    onChange={(selected) => {
-                      setFieldValue(
-                        "classIds",
-                        values.classIds.map((obj) => {
-                          if (obj.classId === classId) {
-                            obj.amount = selected
-                              ? Number(selected.target.value)
-                              : 0
-                          }
-                          return obj
-                        }),
-                      )
-                    }}
-                    onBlur={() => setFieldTouched("classIds", true)}
-                  />
-                </Field>
-              )
-            })}
+            {values.classIds.length === 0 ? (
+              <Field full>
+                <p className="error-text">
+                  No classes are available. Please create a class first.
+                </p>
+              </Field>
+            ) : (
+              values.classIds.map((obj, index) => {
+                const { classId, amount } = obj
+                return (
+                  <Field key={classId} label={getClassName(classId)}>
+                    <input
+                      name={`classIds.${index}.amount`}
+                      type="number"
+                      min="0"
+                      value={amount}
+                      onChange={(e) => {
+                        const amount =
+                          e.target.value === "" ? 0 : Number(e.target.value)
+
+                        setFieldValue(
+                          "classIds",
+                          values.classIds.map((item) =>
+                            item.classId === classId
+                              ? { ...item, amount }
+                              : item,
+                          ),
+                        )
+                      }}
+                      onBlur={() =>
+                        setFieldTouched(`classIds.${index}.amount`, true)
+                      }
+                    />
+                    {errors.classIds?.[index]?.amount &&
+                    touched.classIds?.[index]?.amount ? (
+                      <p className="error-text">
+                        {errors.classIds[index].amount}
+                      </p>
+                    ) : null}
+                  </Field>
+                )
+              })
+            )}
           </div>
         </Modal>
       )}
