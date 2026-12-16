@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Landmark, Plus, Pencil, Trash2, Eye } from "lucide-react"
+import { Landmark, Plus, Pencil, Trash2 } from "lucide-react"
 import { api, errMsg } from "../api"
 import { useApp } from "../context/AppContext"
 import {
@@ -121,9 +121,7 @@ export function DailyAccounts() {
       category: "",
       amount: "",
       mode: "cash",
-      receiptNumber: "",
       itemName: "",
-      slipNumber: "",
       description: "",
     }),
     [],
@@ -167,13 +165,28 @@ export function DailyAccounts() {
   // Actions column.
   const columns = [...baseColumns]
 
+  function isEditable(r) {
+    let canEdit = true
+    if (r.category === "Maintenance") {
+      canEdit = false
+    } else if (r.category === "Assets") {
+      canEdit = false
+    } else if (r.category === "Fees") {
+      canEdit = false
+    } else if (r.category === "Salary") {
+      canEdit = false
+    } else {
+      canEdit = true
+    }
+    return canEdit && canWrite
+  }
+
   columns.push({
     label: "Actions",
     sortable: false,
     render: (r) => (
       <div className="row-actions">
-        {/* Edit */}
-        {canWrite && (
+        {isEditable(r) && (
           <button
             className="act-edit"
             title="Edit"
@@ -193,7 +206,6 @@ export function DailyAccounts() {
           </button>
         )}
 
-        {/* Delete */}
         {canWrite && (
           <button
             className="act-del"
@@ -328,11 +340,9 @@ export function DailyAccounts() {
                   onBlur={handleBlur}
                 >
                   <option value="">Select</option>
-                  <option value="Fees">Fees</option>
                   <option value="Donation">Donation</option>
                   <option value="Utilities">Utilities</option>
                   <option value="Supplies">Supplies</option>
-                  <option value="Salary">Salary</option>
                   <option value="Transport">Transport</option>
                 </select>
 
@@ -382,23 +392,6 @@ export function DailyAccounts() {
               </>
             </Field>
 
-            {/* Receipt Number */}
-            <Field label="Receipt Number (For fees only)">
-              <>
-                <input
-                  type="text"
-                  name="receiptNumber"
-                  value={values.receiptNumber}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                />
-
-                {errors.receiptNumber && touched.receiptNumber ? (
-                  <p className="error-text">{errors.receiptNumber}</p>
-                ) : null}
-              </>
-            </Field>
-
             {/* Item Name */}
             <Field label="Item Name (For supplies only)">
               <>
@@ -419,23 +412,6 @@ export function DailyAccounts() {
 
                 {errors.itemName && touched.itemName ? (
                   <p className="error-text">{errors.itemName}</p>
-                ) : null}
-              </>
-            </Field>
-
-            {/* Slip Number */}
-            <Field label="Slip Number (For salary only)">
-              <>
-                <input
-                  type="text"
-                  name="slipNumber"
-                  value={values.slipNumber}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                />
-
-                {errors.slipNumber && touched.slipNumber ? (
-                  <p className="error-text">{errors.slipNumber}</p>
                 ) : null}
               </>
             </Field>

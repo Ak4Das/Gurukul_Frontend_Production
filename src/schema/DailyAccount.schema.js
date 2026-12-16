@@ -12,11 +12,9 @@ export const dailyAccountValidationSchema = Yup.object({
   category: Yup.string()
     .oneOf(
       [
-        "Fees",
         "Donation",
         "Utilities",
         "Supplies",
-        "Salary",
         "Transport",
       ],
       "Invalid category",
@@ -28,7 +26,7 @@ export const dailyAccountValidationSchema = Yup.object({
       function (category) {
         const { type } = this.parent
 
-        if (category === "Fees" || category === "Donation") {
+        if (category === "Donation") {
           return type === "income"
         }
 
@@ -36,7 +34,6 @@ export const dailyAccountValidationSchema = Yup.object({
           [
             "Utilities",
             "Supplies",
-            "Salary",
             "Transport",
           ].includes(category)
         ) {
@@ -49,27 +46,11 @@ export const dailyAccountValidationSchema = Yup.object({
 
   description: Yup.string(),
 
-  receiptNumber: Yup.string()
-    .trim()
-    .when("category", {
-      is: (category) => category === "Fees",
-      then: (schema) => schema.required("Receipt Number is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-
   itemName: Yup.string()
     .trim()
     .when("category", {
       is: (category) => category === "Supplies",
       then: (schema) => schema.required("Item Name is required"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-
-  slipNumber: Yup.string()
-    .trim()
-    .when("category", {
-      is: (category) => category === "Salary",
-      then: (schema) => schema.required("Slip number is required"),
       otherwise: (schema) => schema.notRequired(),
     }),
 
