@@ -21,7 +21,10 @@ import {
 } from "../components/ui"
 import styles from "../style/Inventory.module.css"
 import { useFormik } from "formik"
-import { inventoryValidationSchema } from "../schema/Inventory.schema"
+import {
+  inventoryValidationSchema,
+  stockMovementValidationSchema,
+} from "../schema/Inventory.schema"
 
 const EMPTY = {
   name: "",
@@ -36,12 +39,6 @@ export default function Inventory() {
   const [rows, setRows] = useState([])
   const [tab, setTab] = useState("all")
   const [modal, setModal] = useState(null)
-  const [move, setMove] = useState({
-    type: "in",
-    quantity: 1,
-    note: "",
-    issuedTo: "",
-  })
   const [movements, setMovements] = useState([])
   const [confirmDel, setConfirmDel] = useState(null)
   const canWrite = ["admin", "clerk", "supervisor"].includes(user?.role)
@@ -79,24 +76,34 @@ export default function Inventory() {
     },
   })
 
-  const filtered = tab === "all" ? rows : rows.filter(isLow)
+  const moveFormik = useFormik({
+    initialValues: {
+      type: "in",
+      quantity: 1,
+      note: "",
+      issuedTo: "",
+    },
+    validationSchema: stockMovementValidationSchema,
+    onSubmit: async (values) => {
+      try {
+        await api.post(`/inventory/${modal.data._id}/move`, values)
+        notify(
+          values.type === "in"
+            ? "Stock added"
+            : values.type === "issue"
+              ? "Stock issued"
+              : "Stock adjusted",
+        )
+        setModal(null)
+        moveFormik.resetForm()
+        load()
+      } catch (e) {
+        notify(errMsg(e), "error")
+      }
+    },
+  })
 
-  const doMove = async () => {
-    try {
-      await api.post(`/inventory/${modal.data._id}/move`, move)
-      notify(
-        move.type === "in"
-          ? "Stock added"
-          : move.type === "issue"
-            ? "Stock issued"
-            : "Stock adjusted",
-      )
-      setModal(null)
-      load()
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
-  }
+  const filtered = tab === "all" ? rows : rows.filter(isLow)
 
   const openHistory = async (r) => {
     const { data } = await api.get(`/inventory/${r._id}/movements`)
@@ -105,7 +112,15 @@ export default function Inventory() {
   }
 
   const openMove = (r, type) => {
-    setMove({ type, quantity: 1, note: "", issuedTo: "" })
+    moveFormik.resetForm({
+      values: {
+        type,
+        quantity: 1,
+        note: "",
+        issuedTo: "",
+      },
+    })
+
     setModal({ type: "move", data: r })
   }
 
@@ -299,7 +314,9 @@ export default function Inventory() {
               </select>
 
               {formik.touched.category && formik.errors.category && (
-                <span className={styles.error_text}>{formik.errors.category}</span>
+                <span className={styles.error_text}>
+                  {formik.errors.category}
+                </span>
               )}
             </Field>
             <Field label="Unit Type">
@@ -365,10 +382,19 @@ export default function Inventory() {
 
       {modal?.type === "move" && (
         <Modal
-          title={`${move.type === "in" ? "Stock In" : move.type === "issue" ? "Issue Stock" : "Adjust Stock"} — ${modal.data.name}`}
+          title={`${
+            moveFormik.values.type === "in"
+              ? "Stock In"
+              : moveFormik.values.type === "issue"
+                ? "Issue Stock"
+                : "Adjust Stock"
+          } — ${modal.data.name}`}
           icon={Boxes}
           size="sm"
-          onClose={() => setModal(null)}
+          onClose={() => {
+            moveFormik.resetForm()
+            setModal(null)
+          }}
           footer={
             <>
               <button
@@ -378,8 +404,9 @@ export default function Inventory() {
                 Cancel
               </button>
               <button
+                type="button"
                 className={`${styles.btn} ${styles.btn_green}`}
-                onClick={doMove}
+                onClick={moveFormik.submitForm}
               >
                 Confirm
               </button>
@@ -394,30 +421,57 @@ export default function Inventory() {
           </p>
           <div style={{ display: "grid", gap: 12 }}>
             <Field
-              label={move.type === "adjust" ? "Set quantity to" : "Quantity"}
+              label={
+                moveFormik.values.type === "adjust"
+                  ? "Set quantity to"
+                  : "Quantity"
+              }
+              required
             >
               <input
                 type="number"
-                value={move.quantity}
-                onChange={(e) => setMove({ ...move, quantity: e.target.value })}
+                name="quantity"
+                min="1"
+                step="1"
+                value={moveFormik.values.quantity}
+                onChange={moveFormik.handleChange}
+                onBlur={moveFormik.handleBlur}
               />
+
+              {moveFormik.touched.quantity && moveFormik.errors.quantity && (
+                <span className={styles.error}>
+                  {moveFormik.errors.quantity}
+                </span>
+              )}
             </Field>
-            {move.type === "issue" && (
-              <Field label="Issued To">
+            {moveFormik.values.type === "issue" && (
+              <Field label="Issued To" required>
                 <input
-                  value={move.issuedTo}
+                  name="issuedTo"
+                  value={moveFormik.values.issuedTo}
                   placeholder="e.g. Exam Cell"
-                  onChange={(e) =>
-                    setMove({ ...move, issuedTo: e.target.value })
-                  }
+                  onChange={moveFormik.handleChange}
+                  onBlur={moveFormik.handleBlur}
                 />
+
+                {moveFormik.touched.issuedTo && moveFormik.errors.issuedTo && (
+                  <span className={styles.error}>
+                    {moveFormik.errors.issuedTo}
+                  </span>
+                )}
               </Field>
             )}
             <Field label="Note">
               <input
-                value={move.note}
-                onChange={(e) => setMove({ ...move, note: e.target.value })}
+                name="note"
+                value={moveFormik.values.note}
+                onChange={moveFormik.handleChange}
+                onBlur={moveFormik.handleBlur}
               />
+
+              {moveFormik.touched.note && moveFormik.errors.note && (
+                <span className={styles.error}>{moveFormik.errors.note}</span>
+              )}
             </Field>
           </div>
         </Modal>
