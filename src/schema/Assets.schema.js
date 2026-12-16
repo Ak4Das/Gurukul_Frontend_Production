@@ -23,14 +23,15 @@ export const assetValidationSchema = Yup.object({
 
   location: Yup.string()
     .trim()
-    .max(100, "Location must not exceed 100 characters"),
+    .max(100, "Location must not exceed 100 characters")
+    .required("Location is required"),
 
   purchaseDate: Yup.string()
     .matches(
       /^\d{4}-\d{2}-\d{2}$/,
       "Purchase date must be in YYYY-MM-DD format",
     )
-    .nullable(),
+    .required("Purchase date is required"),
 
   cost: Yup.number()
     .typeError("Cost must be a valid number")

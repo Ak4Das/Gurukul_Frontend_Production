@@ -309,7 +309,7 @@ export default function Assets() {
               />
 
               {formik.touched.name && formik.errors.name && (
-                <span className="field-error">{formik.errors.name}</span>
+                <span className="error-text">{formik.errors.name}</span>
               )}
             </Field>
 
@@ -336,11 +336,11 @@ export default function Assets() {
               </select>
 
               {formik.touched.category && formik.errors.category && (
-                <span className="field-error">{formik.errors.category}</span>
+                <span className="error-text">{formik.errors.category}</span>
               )}
             </Field>
 
-            <Field label="Location">
+            <Field label="Location" required>
               <input
                 name="location"
                 value={formik.values.location}
@@ -350,11 +350,11 @@ export default function Assets() {
               />
 
               {formik.touched.location && formik.errors.location && (
-                <span className="field-error">{formik.errors.location}</span>
+                <span className="error-text">{formik.errors.location}</span>
               )}
             </Field>
 
-            <Field label="Purchase Date">
+            <Field label="Purchase Date" required>
               <input
                 type="date"
                 name="purchaseDate"
@@ -364,7 +364,7 @@ export default function Assets() {
               />
 
               {formik.touched.purchaseDate && formik.errors.purchaseDate && (
-                <span className="field-error">
+                <span className="error-text">
                   {formik.errors.purchaseDate}
                 </span>
               )}
@@ -382,7 +382,7 @@ export default function Assets() {
               />
 
               {formik.touched.cost && formik.errors.cost && (
-                <span className="field-error">{formik.errors.cost}</span>
+                <span className="error-text">{formik.errors.cost}</span>
               )}
             </Field>
 
@@ -405,7 +405,7 @@ export default function Assets() {
               </select>
 
               {formik.touched.status && formik.errors.status && (
-                <span className="field-error">{formik.errors.status}</span>
+                <span className="error-text">{formik.errors.status}</span>
               )}
             </Field>
           </div>
