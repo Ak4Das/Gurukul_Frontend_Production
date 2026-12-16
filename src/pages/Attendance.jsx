@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { UserCheck, Save, CopyCheck, CheckCheck, XCircle } from "lucide-react"
+import { UserCheck, Save } from "lucide-react"
 import { api, errMsg } from "../api"
 import { useApp } from "../context/AppContext"
 import { useLookups } from "../hooks/useLookups"
@@ -40,33 +40,6 @@ export default function Attendance() {
         r.studentId === studentId ? { ...r, status } : r,
       ),
     }))
-  }
-
-  const markAll = (status) =>
-    setSheet((s) => ({
-      ...s,
-      records: s.records.map((r) => ({ ...r, status })),
-    }))
-
-  const copyYesterday = async () => {
-    const d = new Date(date)
-    d.setDate(d.getDate() - 1)
-    const fromDate = d.toISOString().slice(0, 10)
-    try {
-      const { data } = await api.get("/attendance/copy", {
-        params: { classId, fromDate },
-      })
-      setSheet((s) => ({
-        ...s,
-        records: s.records.map((r) => {
-          const prev = data.records.find((x) => x.studentId === r.studentId)
-          return prev ? { ...r, status: prev.status } : r
-        }),
-      }))
-      notify(`Copied attendance from ${fromDate}`)
-    } catch (e) {
-      notify(errMsg(e), "error")
-    }
   }
 
   const save = async () => {
@@ -124,32 +97,6 @@ export default function Attendance() {
               onChange={(e) => setDate(e.target.value)}
             />
           </Field>
-          <div className={`${styles.field}`}>
-            <label>&nbsp;</label>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button
-                className={`${styles.btn} ${styles.btn_sm} ${styles.btn_green}`}
-                disabled={!sheet}
-                onClick={() => markAll("present")}
-              >
-                <CheckCheck size={14} /> Mark All Present
-              </button>
-              <button
-                className={`${styles.btn} ${styles.btn_sm} ${styles.btn_red}`}
-                disabled={!sheet}
-                onClick={() => markAll("absent")}
-              >
-                <XCircle size={14} /> Mark All Absent
-              </button>
-              <button
-                className={`${styles.btn} ${styles.btn_sm} ${styles.btn_blue}`}
-                disabled={!sheet}
-                onClick={copyYesterday}
-              >
-                <CopyCheck size={14} /> Copy from Yesterday
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 

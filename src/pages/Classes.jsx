@@ -137,7 +137,7 @@ export default function Classes() {
           <button
             className={`${styles.act_green}`}
             title="View students"
-            onClick={() => navigate(`/students`)}
+            onClick={() => navigate(`/students?classId=${r._id}`)}
           >
             <Users size={15} />
           </button>

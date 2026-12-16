@@ -109,12 +109,6 @@ export const NAV = [
         icon: UserCog,
         roles: ["admin", "clerk", "supervisor"],
       },
-      {
-        to: "/substitutes",
-        label: "Substitutes",
-        icon: RefreshCw,
-        roles: ["admin", "clerk", "supervisor"],
-      },
     ],
   },
   {
@@ -156,19 +150,6 @@ export const NAV = [
     section: "Academic",
     items: [
       {
-        to: "/discipline",
-        label: "Discipline",
-        icon: ShieldAlert,
-        roles: ["admin", "clerk", "supervisor", "teacher"],
-        badgeKey: "openIncidents",
-      },
-      {
-        to: "/conduct",
-        label: "Conduct",
-        icon: Award,
-        roles: ["admin", "clerk", "supervisor", "teacher"],
-      },
-      {
         to: "/activities",
         label: "Activities",
         icon: Trophy,
@@ -196,12 +177,6 @@ export const NAV = [
         label: "Results / Marks",
         icon: Award,
         roles: ["admin", "clerk", "supervisor", "teacher"],
-      },
-      {
-        to: "/hall-tickets",
-        label: "Hall Tickets",
-        icon: FileBadge,
-        roles: ["admin", "clerk", "supervisor", "student", "parent"],
       },
     ],
   },
@@ -243,13 +218,6 @@ export const NAV = [
         icon: LifeBuoy,
         roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
         badgeKey: "openTickets",
-      },
-      {
-        to: "/complaints",
-        label: "Complaints",
-        icon: MessageSquareWarning,
-        roles: ["admin", "clerk", "supervisor", "teacher", "student", "parent"],
-        badgeKey: "openComplaints",
       },
     ],
   },

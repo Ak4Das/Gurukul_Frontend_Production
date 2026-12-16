@@ -48,8 +48,8 @@ const FEATURES = [
   },
   {
     icon: CalendarRange,
-    title: "Timetable & Substitutes",
-    desc: "Weekly period planner per class, plus one-click substitute allocation when a teacher is absent.",
+    title: "Timetable",
+    desc: "Weekly period planner per class.",
   },
   {
     icon: Megaphone,

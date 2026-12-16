@@ -23,7 +23,7 @@ export default function Layout() {
   const [dark, setDark] = useState(
     () => localStorage.getItem("sms_theme") === "dark",
   )
-  // badges is a object containing number of openIncidents, openTickets and openComplaints and used to show on sidebar
+  // badges is a object containing number of openTickets and used to show on sidebar
   const [badges, setBadges] = useState({})
   const location = useLocation()
   const navigate = useNavigate()
@@ -37,9 +37,7 @@ export default function Layout() {
       .get("/dashboard/stats")
       .then(({ data }) =>
         setBadges({
-          openIncidents: data.openIncidents,
           openTickets: data.openTickets,
-          openComplaints: data.openComplaints,
         }),
       )
       .catch(() => {})

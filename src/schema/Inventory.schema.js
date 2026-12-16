@@ -30,7 +30,7 @@ export const inventoryValidationSchema = Yup.object({
 
 export const stockMovementValidationSchema = Yup.object({
   type: Yup.string()
-    .oneOf(["in", "issue", "adjust"], "Invalid movement type")
+    .oneOf(["in", "issue"], "Invalid movement type")
     .required("Movement type is required"),
 
   quantity: Yup.number()

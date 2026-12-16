@@ -6,7 +6,6 @@ import {
   Trash2,
   ArrowDownToLine,
   ArrowUpFromLine,
-  SlidersHorizontal,
   History,
 } from "lucide-react"
 import { api, errMsg } from "../api"
@@ -87,13 +86,7 @@ export default function Inventory() {
     onSubmit: async (values) => {
       try {
         await api.post(`/inventory/${modal.data._id}/move`, values)
-        notify(
-          values.type === "in"
-            ? "Stock added"
-            : values.type === "issue"
-              ? "Stock issued"
-              : "Stock adjusted",
-        )
+        notify(values.type === "in" ? "Stock added" : "Stock issued")
         setModal(null)
         moveFormik.resetForm()
         load()
@@ -177,13 +170,6 @@ export default function Inventory() {
                 onClick={() => openMove(r, "issue")}
               >
                 <ArrowUpFromLine size={15} />
-              </button>
-              <button
-                className={`${styles.act_purple}`}
-                title="Adjust"
-                onClick={() => openMove(r, "adjust")}
-              >
-                <SlidersHorizontal size={15} />
               </button>
             </>
           )}
@@ -383,11 +369,7 @@ export default function Inventory() {
       {modal?.type === "move" && (
         <Modal
           title={`${
-            moveFormik.values.type === "in"
-              ? "Stock In"
-              : moveFormik.values.type === "issue"
-                ? "Issue Stock"
-                : "Adjust Stock"
+            moveFormik.values.type === "in" ? "Stock In" : "Issue Stock"
           } — ${modal.data.name}`}
           icon={Boxes}
           size="sm"
@@ -420,14 +402,7 @@ export default function Inventory() {
             </b>
           </p>
           <div style={{ display: "grid", gap: 12 }}>
-            <Field
-              label={
-                moveFormik.values.type === "adjust"
-                  ? "Set quantity to"
-                  : "Quantity"
-              }
-              required
-            >
+            <Field label="Quantity" required>
               <input
                 type="number"
                 name="quantity"
@@ -439,7 +414,7 @@ export default function Inventory() {
               />
 
               {moveFormik.touched.quantity && moveFormik.errors.quantity && (
-                <span className={styles.error}>
+                <span className={styles.error_text}>
                   {moveFormik.errors.quantity}
                 </span>
               )}
@@ -455,7 +430,7 @@ export default function Inventory() {
                 />
 
                 {moveFormik.touched.issuedTo && moveFormik.errors.issuedTo && (
-                  <span className={styles.error}>
+                  <span className={styles.error_text}>
                     {moveFormik.errors.issuedTo}
                   </span>
                 )}
@@ -470,7 +445,7 @@ export default function Inventory() {
               />
 
               {moveFormik.touched.note && moveFormik.errors.note && (
-                <span className={styles.error}>{moveFormik.errors.note}</span>
+                <span className={styles.error_text}>{moveFormik.errors.note}</span>
               )}
             </Field>
           </div>
@@ -510,7 +485,6 @@ export default function Inventory() {
                         {
                           in: "bg-green",
                           issue: "bg-yellow",
-                          adjust: "bg-purple",
                         }[m.type]
                       }
                     />

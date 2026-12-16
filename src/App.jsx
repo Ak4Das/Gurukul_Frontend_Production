@@ -14,7 +14,6 @@ import Assets from "./pages/Assets"
 import Inventory from "./pages/Inventory"
 import Subjects from "./pages/Subjects"
 import Teachers from "./pages/Teachers"
-import Substitutes from "./pages/Substitutes"
 import Timetable from "./pages/Timetable"
 import Attendance from "./pages/Attendance"
 import Exams from "./pages/Exams"
@@ -81,7 +80,6 @@ export default function App() {
             <Route path="/inventory" element={<Inventory />} />
             <Route path="/subjects" element={<Subjects />} />
             <Route path="/teachers" element={<Teachers />} />
-            <Route path="/substitutes" element={<Substitutes />} />
             <Route path="/timetable" element={<Timetable />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/notices" element={<Notices />} />

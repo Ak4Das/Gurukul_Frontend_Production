@@ -26,6 +26,7 @@ import {
 } from "../components/ui"
 import { useFormik } from "formik"
 import { studentSchema } from "../schema/Students.schema"
+import { useSearchParams } from "react-router-dom"
 
 export default function Students() {
   const { notify, settings, user } = useApp()
@@ -47,12 +48,19 @@ export default function Students() {
   const [confirmDel, setConfirmDel] = useState(null)
   // Check user is authorize or not to perform write operations
   const canWrite = ["admin", "clerk", "supervisor"].includes(user?.role)
+  const [params] = useSearchParams()
 
   const load = () => api.get("/students").then(({ data }) => setRows(data))
 
   useEffect(() => {
     load()
   }, [])
+
+  useEffect(() => {
+    if (params.get("classId")) {
+      setFilters((p) => ({ ...p, classId: params.get("classId") }))
+    }
+  }, [params])
 
   const counts = useMemo(() => {
     const count = { all: rows.length }

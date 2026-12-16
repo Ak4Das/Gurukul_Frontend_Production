@@ -58,14 +58,6 @@ export default function Reports() {
       stat: `${stats.classes} classes`,
     },
     {
-      title: "Discipline Report",
-      desc: "Incidents by severity with action logs.",
-      icon: ShieldAlert,
-      to: "/discipline",
-      color: "red",
-      stat: `${stats.openIncidents} open`,
-    },
-    {
       title: "Daily Accounts",
       desc: "Daily income vs expense ledger.",
       icon: Wallet,
