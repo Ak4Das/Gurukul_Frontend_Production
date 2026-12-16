@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Plus, Pencil, Trash2, Eye } from "lucide-react"
 import { api, errMsg } from "../api"
 import { useApp } from "../context/AppContext"
-import { DataTable, StatusTabs, Field, Modal, Badge, Confirm } from "./ui"
+import { DataTable, StatusTabs, Field, Modal, Confirm } from "./ui"
 import { useFormik } from "formik"
 
 export default function CrudPage({ cfg, lookups = {} }) {

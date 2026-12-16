@@ -191,13 +191,6 @@ function AdminDashboard({ stats, week, cur, navigate }) {
           label="Active Exams"
           onClick={() => navigate("/exams")}
         />
-        <InfoCard
-          color="red"
-          icon={ShieldAlert}
-          value={stats.openIncidents}
-          label="Open Incidents"
-          onClick={() => navigate("/discipline")}
-        />
       </div>
 
       {stats.sheetsAwaitingPublish > 0 && (
@@ -315,25 +308,6 @@ function AdminDashboard({ stats, week, cur, navigate }) {
           </div>
         </div>
         <Birthdays birthdays={stats.birthdays} />
-        <div className={`${styles.chart_box}`}>
-          <div className={`${styles.card_title}`}>Discipline Severity</div>
-          <div style={{ maxWidth: 230, margin: "0 auto" }}>
-            <Pie
-              data={{
-                labels: Object.keys(stats.severity).map(
-                  (g) => g[0].toUpperCase() + g.slice(1),
-                ),
-                datasets: [
-                  {
-                    data: Object.values(stats.severity),
-                    backgroundColor: ["#f59e0b", "#ef4444", "#2563eb"],
-                  },
-                ],
-              }}
-              options={{ plugins: { legend: legendOpts } }}
-            />
-          </div>
-        </div>
       </div>
     </>
   )
@@ -477,18 +451,11 @@ function ClerkDashboard({ stats, cur, navigate }) {
   )
 }
 
-/* ---------------- Supervisor dashboard (operations: attendance + discipline) ---------------- */
+/* ---------------- Supervisor dashboard (operations: attendance) ---------------- */
 function SupervisorDashboard({ stats, week, navigate }) {
-  const [incidents, setIncidents] = useState([])
-  useEffect(() => {
-    api
-      .get("/discipline", { params: { status: "open" } })
-      .then(({ data }) => setIncidents(data.slice(0, 6)))
-  }, [])
-
   return (
     <>
-      <GreetBar subtitle="Operations view — attendance, discipline and school day management." />
+      <GreetBar subtitle="Operations view — attendance and school day management." />
       <div className={`${styles.kpi_grid}`}>
         <InfoCard
           color="orange"
@@ -497,20 +464,6 @@ function SupervisorDashboard({ stats, week, navigate }) {
           label="Today's Attendance"
           onAction={() => navigate("/attendance")}
           actionLabel="Mark Now"
-        />
-        <InfoCard
-          color="red"
-          icon={ShieldAlert}
-          value={stats.openIncidents}
-          label="Open Incidents"
-          onClick={() => navigate("/discipline")}
-        />
-        <InfoCard
-          color="purple"
-          icon={MessageSquareWarning}
-          value={stats.openComplaints}
-          label="Open Complaints"
-          onClick={() => navigate("/complaints")}
         />
         <InfoCard
           color="teal"
@@ -561,48 +514,6 @@ function SupervisorDashboard({ stats, week, navigate }) {
               scales: { x: { stacked: true }, y: { stacked: true } },
             }}
           />
-        </div>
-        <div className={`${styles.card} ${styles.card_pad}`}>
-          <div className={`${styles.card_title}`}>
-            <ShieldAlert size={15} /> Open Discipline Cases
-          </div>
-          {incidents.map((d) => (
-            <div
-              key={d._id}
-              style={{
-                padding: "8px 0",
-                borderBottom: "1px solid var(--border)",
-              }}
-            >
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <Badge value={d.severity} />
-                <b>{d.studentName}</b>
-                <span
-                  className={`${styles.small} ${styles.muted}`}
-                  style={{ marginLeft: "auto" }}
-                >
-                  {d.date}
-                </span>
-              </div>
-              <div
-                className={`${styles.muted} ${styles.small}`}
-                style={{ marginTop: 3 }}
-              >
-                {d.incident}
-              </div>
-            </div>
-          ))}
-          {incidents.length === 0 && (
-            <p className={`${styles.muted} ${styles.small}`}>
-              No open incidents 🎉
-            </p>
-          )}
-          <button
-            className={`${styles.btn} ${styles.btn_sm} ${styles.btn_navy} ${styles.mt}`}
-            onClick={() => navigate("/discipline")}
-          >
-            Open Discipline Register
-          </button>
         </div>
       </div>
     </>
@@ -702,37 +613,6 @@ function TeacherDashboard({ navigate }) {
         <div style={{ display: "grid", gap: 14, alignContent: "start" }}>
           <div className={`${styles.card} ${styles.card_pad}`}>
             <div className={`${styles.card_title}`}>
-              <BookOpen size={15} /> My Class & Subject Assignments
-            </div>
-            {data.assignments.map((a) => (
-              <div
-                key={a._id}
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                  padding: "7px 0",
-                  borderBottom: "1px solid var(--border)",
-                }}
-              >
-                <Badge value={a.subjectName} color="bg-purple" />
-                <span>{a.className}</span>
-                <span
-                  className={`${styles.muted} ${styles.small}`}
-                  style={{ marginLeft: "auto" }}
-                >
-                  {a.studentCount} students
-                </span>
-              </div>
-            ))}
-            {data.assignments.length === 0 && (
-              <p className={`${styles.muted} ${styles.small}`}>
-                No assignments yet — ask admin to assign classes.
-              </p>
-            )}
-          </div>
-          <div className={`${styles.card} ${styles.card_pad}`}>
-            <div className={`${styles.card_title}`}>
               <Send size={15} /> Quick Actions
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -753,12 +633,6 @@ function TeacherDashboard({ navigate }) {
                 onClick={() => navigate("/logbook")}
               >
                 <BookOpen size={14} /> Logbook
-              </button>
-              <button
-                className={`${styles.btn} ${styles.btn_sm} ${styles.btn_red}`}
-                onClick={() => navigate("/discipline")}
-              >
-                <ShieldAlert size={14} /> Report Incident
               </button>
             </div>
           </div>
