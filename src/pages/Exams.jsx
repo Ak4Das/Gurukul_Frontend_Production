@@ -116,14 +116,20 @@ export default function Exams() {
       return
     }
 
+    // Open the modal first.
+    // Results will be loaded after the user selects a class.
+    setResultClass(classId)
+    setResults(null)
+    setModal({ type: "results", data: r })
+
+    if (!classId) return
+
     try {
       const { data } = await api.get(`/exams/${r._id}/results`, {
-        params: classId ? { classId } : {},
+        params: { classId },
       })
 
       setResults(data)
-      setResultClass(classId)
-      setModal({ type: "results", data: r })
     } catch (e) {
       notify(errMsg(e), "error")
     }
@@ -435,7 +441,7 @@ export default function Exams() {
         </Modal>
       )}
 
-      {modal?.type === "results" && results && (
+      {modal?.type === "results" && (
         <Modal
           title={`Results — ${modal.data.name}`}
           icon={Trophy}
@@ -443,86 +449,132 @@ export default function Exams() {
           onClose={() => {
             setModal(null)
             setResults(null)
+            setResultClass("")
           }}
         >
+          {/* Class filter */}
           <div className={`${styles.filter_grid} ${styles.mb}`}>
             <Field label="Filter by class">
               <select
                 value={resultClass}
                 onChange={(e) => openResults(modal.data, e.target.value)}
               >
-                <option value="">All classes</option>
-                {classes.map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {c.name} {c.section} ({c.academicYear})
-                  </option>
-                ))}
+                <option value="">Select class...</option>
+
+                {classes
+                  .filter((c) =>
+                    modal.data.classIds?.some(
+                      (id) => id.toString() === c._id.toString(),
+                    ),
+                  )
+                  .map((c) => (
+                    <option key={c._id} value={c._id}>
+                      {c.name} {c.section} ({c.academicYear})
+                    </option>
+                  ))}
               </select>
             </Field>
           </div>
 
-          <div className={`${styles.card_title}`}>
-            <Trophy size={15} /> Top Performers
-          </div>
-          <table className={`${styles.data_table} ${styles.mb}`}>
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Student</th>
-                <th>Total</th>
-                <th>%</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.ranked.slice(0, 10).map((r) => (
-                <tr key={r.studentId}>
-                  <td>
-                    <Badge
-                      value={`#${r.rank}`}
-                      color={r.rank <= 3 ? "bg-solid-orange" : "bg-gray"}
-                    />
-                  </td>
-                  <td>
-                    <b>{r.name}</b>{" "}
-                    <span className={`${styles.small} ${styles.muted}`}>
-                      ({r.admissionNo})
-                    </span>
-                  </td>
-                  <td>
-                    {r.total} / {r.max}
-                  </td>
-                  <td>
-                    <b>{r.pct}%</b>
-                  </td>
-                </tr>
-              ))}
-              {results.ranked.length === 0 && (
-                <tr className={`${styles.empty_row}`}>
-                  <td colSpan={4}>No marks entered yet</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+          {/* No class selected */}
+          {!resultClass && (
+            <div
+              className={`${styles.card} ${styles.card_pad} ${styles.muted}`}
+            >
+              Select a class to view its results and toppers.
+            </div>
+          )}
 
-          {Object.keys(results.gradeDist).length > 0 && (
+          {/* Results */}
+          {resultClass && !results && (
+            <div
+              className={`${styles.card} ${styles.card_pad} ${styles.muted}`}
+            >
+              Loading results...
+            </div>
+          )}
+
+          {resultClass && results && (
             <>
-              <div className={`${styles.card_title} ${styles.mt}`}>
-                Grade Distribution
+              {/* Top Performers */}
+              <div className={styles.card_title}>
+                <Trophy size={15} /> Top Performers
               </div>
-              <Bar
-                data={{
-                  labels: Object.keys(results.gradeDist),
-                  datasets: [
-                    {
-                      label: "Students",
-                      data: Object.values(results.gradeDist),
-                      backgroundColor: "#0f2248",
-                    },
-                  ],
-                }}
-                options={{ plugins: { legend: { display: false } } }}
-                height={90}
-              />
+
+              <table className={`${styles.data_table} ${styles.mb}`}>
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Student</th>
+                    <th>Total</th>
+                    <th>%</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {results.ranked.slice(0, 10).map((r) => (
+                    <tr key={r.studentId}>
+                      <td>
+                        <Badge
+                          value={`#${r.rank}`}
+                          color={r.rank <= 3 ? "bg-solid-orange" : "bg-gray"}
+                        />
+                      </td>
+
+                      <td>
+                        <b>{r.name}</b>{" "}
+                        <span className={`${styles.small} ${styles.muted}`}>
+                          ({r.admissionNo})
+                        </span>
+                      </td>
+
+                      <td>
+                        {r.total} / {r.max}
+                      </td>
+
+                      <td>
+                        <b>{r.pct}%</b>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {results.ranked.length === 0 && (
+                    <tr className={styles.empty_row}>
+                      <td colSpan={4}>No marks entered yet</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+
+              {/* Grade Distribution */}
+              {Object.keys(results.gradeDist).length > 0 && (
+                <>
+                  <div className={`${styles.card_title} ${styles.mt}`}>
+                    Grade Distribution
+                  </div>
+
+                  <Bar
+                    data={{
+                      labels: Object.keys(results.gradeDist),
+                      datasets: [
+                        {
+                          label: "Students",
+                          data: Object.values(results.gradeDist),
+                          backgroundColor: "#0f2248",
+                        },
+                      ],
+                    }}
+                    options={{
+                      plugins: {
+                        legend: {
+                          display: false,
+                        },
+                      },
+                    }}
+                    height={90}
+                  />
+                </>
+              )}
             </>
           )}
         </Modal>
