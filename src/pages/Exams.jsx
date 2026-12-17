@@ -46,6 +46,7 @@ export default function Exams() {
       all: rows.length,
       scheduled: rows.filter((r) => r.status === "scheduled").length,
       ongoing: rows.filter((r) => r.status === "ongoing").length,
+      completed: rows.filter((r) => r.status === "completed").length,
       published: rows.filter((r) => r.status === "published").length,
     }),
     [rows],
@@ -101,7 +102,7 @@ export default function Exams() {
   const openResults = async (r, classId = "") => {
     // Results can be opened only after exam is published
     if (r.status !== "published") {
-      notify("Results are available only after the exam is published.", "error")
+      notify("Results are available only after the exam results is published.", "error")
       return
     }
 
@@ -145,13 +146,6 @@ export default function Exams() {
       noExport: true,
       render: (r) => (
         <div className={`${styles.row_actions}`}>
-          <button
-            className={`${styles.act_navy}`}
-            title="Marks entry"
-            onClick={() => navigate(`/marks?examId=${r._id}`)}
-          >
-            <Award size={15} />
-          </button>
           <button
             className={`${styles.act_view}`}
             title="Results & toppers"
@@ -224,7 +218,12 @@ export default function Exams() {
         active={tab}
         onChange={setTab}
         tabs={[
-          { key: "all", label: "All", count: counts.all, color: "navy" },
+          {
+            key: "all",
+            label: "All",
+            count: counts.all,
+            color: "navy",
+          },
           {
             key: "scheduled",
             label: "Scheduled",
@@ -236,6 +235,12 @@ export default function Exams() {
             label: "Ongoing",
             count: counts.ongoing,
             color: "orange",
+          },
+          {
+            key: "completed",
+            label: "Completed",
+            count: counts.completed,
+            color: "green",
           },
           {
             key: "published",
