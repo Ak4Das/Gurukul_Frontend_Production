@@ -110,10 +110,17 @@ export default function Exams() {
   }
 
   const openResults = async (r, classId = "") => {
+    // Results can be opened only after exam is published
+    if (r.status !== "published") {
+      notify("Results are available only after the exam is published.", "error")
+      return
+    }
+
     try {
       const { data } = await api.get(`/exams/${r._id}/results`, {
         params: classId ? { classId } : {},
       })
+
       setResults(data)
       setResultClass(classId)
       setModal({ type: "results", data: r })

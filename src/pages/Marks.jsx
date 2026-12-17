@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Award, Save, Send, Lock, Printer } from "lucide-react"
+import { Award, Save, Send, Lock } from "lucide-react"
 import { api, errMsg } from "../api"
 import { useApp } from "../context/AppContext"
 import { useLookups } from "../hooks/useLookups"
@@ -29,15 +29,26 @@ export default function Marks() {
       setSheet(null)
       return
     }
+    // Marks entry is available only after the exam is completed
+    const selectedExam = exams.find((exam) => exam._id === examId)
+
+    if (selectedExam?.status !== "completed") {
+      setSheet(null)
+      notify(
+        "Marks entry is available only after the exam is completed and before the exam result is published.",
+        "error",
+      )
+      return
+    }
+
     api
-      .get(`/exams/${examId}/marks`, { params: { classId, subjectId } })
+      .get(`/exams/${examId}/marks`, {
+        params: { classId, subjectId },
+      })
       .then(({ data }) => setSheet(data))
       .catch((e) => notify(errMsg(e), "error"))
-  }, [examId, classId, subjectId])
+  }, [examId, classId, subjectId, exams])
 
-  const classSubjects = subjects.filter(
-    (s) => !s.classIds?.length || s.classIds.includes(classId),
-  )
   const locked =
     sheet &&
     ["locked", "published"].includes(sheet.status) &&
@@ -87,25 +98,19 @@ export default function Marks() {
     setBusy(false)
   }
 
-  const printSheet = () => {
-    const exam = exams.find((e) => e._id === examId)
-    const klass = classes.find((c) => c._id === classId)
-    const w = window.open("", "_blank")
-    w.document.write(`<html><head><title>Mark Sheet</title><style>
-      body{font-family:Segoe UI,sans-serif;padding:30px;color:#1e293b}
-      h1{font-size:20px} h3{color:#475569;font-weight:500;margin:4px 0 18px}
-      table{width:100%;border-collapse:collapse;font-size:13px}
-      th{background:#0f2248;color:#fff;padding:8px 10px;text-align:left}
-      td{border-bottom:1px solid #e2e8f0;padding:7px 10px}
-    </style></head><body>
-      <h1>${exam?.name || ""} — Mark Sheet</h1>
-      <h3>${klass ? `${klass.name} ${klass.section} (${klass.academicYear})` : ""} · ${sheet.subject?.name} (Max: ${sheet.subject?.maxMarks})</h3>
-      <table><thead><tr><th>Roll</th><th>Adm #</th><th>Student</th><th>Marks</th><th>Grade</th></tr></thead><tbody>
-      ${sheet.entries.map((e) => `<tr><td>${e.rollNo || ""}</td><td>${e.admissionNo}</td><td>${e.name}</td><td>${e.marks ?? "—"} / ${sheet.subject?.maxMarks}</td><td>${e.grade}</td></tr>`).join("")}
-      </tbody></table></body></html>`)
-    w.document.close()
-    setTimeout(() => w.print(), 300)
-  }
+  const selectedExam = useMemo(
+    () => exams.find((e) => e._id === examId),
+    [examId],
+  )
+
+  const selectedClasses = useMemo(
+    () => classes.filter((c) => selectedExam?.classIds.includes(c._id)),
+    [selectedExam],
+  )
+
+  const classSubjects = subjects.filter(
+    (s) => !s.classIds?.length || s.classIds.includes(classId),
+  )
 
   return (
     <>
@@ -130,13 +135,15 @@ export default function Marks() {
           <Field label="Class" required>
             <select
               value={classId}
+              disabled={!examId || selectedExam?.status !== "completed"}
               onChange={(e) => {
                 setClassId(e.target.value)
                 setSubjectId("")
               }}
             >
               <option value="">Select class…</option>
-              {classes
+              {selectedClasses
+                .filter((c) => c.status === "active")
                 .filter((c) => c.status === "active")
                 .map((c) => (
                   <option key={c._id} value={c._id}>
@@ -148,8 +155,10 @@ export default function Marks() {
           <Field label="Subject" required>
             <select
               value={subjectId}
+              disabled={
+                !classId || !examId || selectedExam?.status !== "completed"
+              }
               onChange={(e) => setSubjectId(e.target.value)}
-              disabled={!classId}
             >
               <option value="">Select subject…</option>
               {classSubjects.map((s) => (
@@ -164,8 +173,16 @@ export default function Marks() {
 
       {!sheet && (
         <div className={`${styles.card} ${styles.card_pad} ${styles.muted}`}>
-          Select an exam, class and subject to enter marks. Grades are
-          calculated automatically.
+          {selectedExam && selectedExam.status !== "completed" ? (
+            <>
+              Marks entry is available only after the exam is completed and before the exam result is published.
+            </>
+          ) : (
+            <>
+              Select an exam, class and subject to enter marks. Grades are
+              calculated automatically.
+            </>
+          )}
         </div>
       )}
 
@@ -180,12 +197,6 @@ export default function Marks() {
               />
             )}
             <div className={`${styles.spacer}`} />
-            <button
-              className={`${styles.btn} ${styles.btn_sm} ${styles.btn_blue}`}
-              onClick={printSheet}
-            >
-              <Printer size={14} /> Print A4
-            </button>
             <button
               className={`${styles.btn} ${styles.btn_sm} ${styles.btn_gray}`}
               disabled={busy || locked}
@@ -267,8 +278,8 @@ export default function Marks() {
           </div>
           <p className={`${styles.small} ${styles.muted} ${styles.mt}`}>
             Save Draft → keep editing later · Submit → ready for admin
-            publishing · Lock → freeze entries. Only Admin can Publish from the
-            Exams page.
+            publishing · Lock → freeze entries contact admin for changes. Only
+            Admin can Publish from the Exams page.
           </p>
         </div>
       )}
