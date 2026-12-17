@@ -28,8 +28,8 @@ export function Helpdesk() {
         // Only staff can delete complaints.
         deleteRoles: STAFF,
 
-        // Keep this for compatibility with the shared CrudPage.
-        writeRoles: STAFF,
+        // Delete is allowed only for closed complaints.
+        canDeleteRow: (row) => row.status === "closed",
 
         tabs: [
           {

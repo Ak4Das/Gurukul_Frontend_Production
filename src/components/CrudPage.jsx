@@ -110,7 +110,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
             <Pencil size={15} />
           </button>
         )}
-        {canDelete && (
+        {canDelete && (!cfg.canDeleteRow || cfg.canDeleteRow(r)) && (
           <button
             className="act-del"
             title="Delete"
