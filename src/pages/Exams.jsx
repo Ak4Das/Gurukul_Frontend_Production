@@ -9,15 +9,6 @@ import {
   Megaphone,
   Trophy,
 } from "lucide-react"
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Tooltip,
-  Legend,
-} from "chart.js"
-import { Bar } from "react-chartjs-2"
 import { api, errMsg } from "../api"
 import { useApp } from "../context/AppContext"
 import { useLookups } from "../hooks/useLookups"
@@ -32,8 +23,6 @@ import {
 import styles from "../style/Exams.module.css"
 import { useFormik } from "formik"
 import { examValidationSchema } from "../schema/Exam.schema"
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend)
 
 export default function Exams() {
   const { notify, settings, user } = useApp()
@@ -545,36 +534,6 @@ export default function Exams() {
                   )}
                 </tbody>
               </table>
-
-              {/* Grade Distribution */}
-              {Object.keys(results.gradeDist).length > 0 && (
-                <>
-                  <div className={`${styles.card_title} ${styles.mt}`}>
-                    Grade Distribution
-                  </div>
-
-                  <Bar
-                    data={{
-                      labels: Object.keys(results.gradeDist),
-                      datasets: [
-                        {
-                          label: "Students",
-                          data: Object.values(results.gradeDist),
-                          backgroundColor: "#0f2248",
-                        },
-                      ],
-                    }}
-                    options={{
-                      plugins: {
-                        legend: {
-                          display: false,
-                        },
-                      },
-                    }}
-                    height={90}
-                  />
-                </>
-              )}
             </>
           )}
         </Modal>
