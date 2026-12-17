@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Plus,
   Printer,
@@ -20,21 +20,12 @@ import {
 } from "../components/ui"
 import styles from "../style/Payroll.module.css"
 
-const emptyRow = () => ({ name: "", amount: "" })
 const FORM_INIT = {
   staffId: "",
   month: new Date().toISOString().slice(0, 7),
   basicSalary: "",
   workingDays: 26,
   presentDays: 26,
-  allowances: [
-    { name: "HRA", amount: "" },
-    { name: "Transport Allowance", amount: "" },
-  ],
-  deductions: [
-    { name: "Provident Fund", amount: "" },
-    { name: "Professional Tax", amount: "" },
-  ],
 }
 
 export default function Payroll() {
@@ -64,13 +55,7 @@ export default function Payroll() {
     }
   }, [])
 
-  const netPreview = useMemo(
-    () =>
-      (Number(form.basicSalary) || 0) +
-      form.allowances.reduce((s, a) => s + (Number(a.amount) || 0), 0) -
-      form.deductions.reduce((s, d) => s + (Number(d.amount) || 0), 0),
-    [form],
-  )
+  const netPreview = Number(form.basicSalary) || 0
 
   const setRow = (kind, i, key, val) =>
     setForm({
@@ -82,11 +67,7 @@ export default function Payroll() {
 
   const generate = async () => {
     try {
-      await api.post("/payroll", {
-        ...form,
-        allowances: form.allowances.filter((a) => a.name && a.amount),
-        deductions: form.deductions.filter((d) => d.name && d.amount),
-      })
+      await api.post("/payroll", form)
       notify("Salary slip generated")
       setShowForm(false)
       setForm(FORM_INIT)
@@ -155,7 +136,7 @@ export default function Payroll() {
         <div className={`${styles.row_actions}`}>
           <button
             className={`${styles.act_view}`}
-            title="View / Print slip"
+            title="View slip"
             onClick={() => setPrintSlip(r)}
           >
             <Printer size={15} />
@@ -191,7 +172,10 @@ export default function Payroll() {
         </h2>
         <div className={`${styles.spacer}`} />
         {isPayrollAdmin && (
-          <button className={`${styles.btn} ${styles.btn_green}`} onClick={() => setShowForm(true)}>
+          <button
+            className={`${styles.btn} ${styles.btn_green}`}
+            onClick={() => setShowForm(true)}
+          >
             <Plus size={15} /> Generate Slip
           </button>
         )}
@@ -243,7 +227,10 @@ export default function Payroll() {
               >
                 Cancel
               </button>
-              <button className={`${styles.btn} ${styles.btn_green}`} onClick={generate}>
+              <button
+                className={`${styles.btn} ${styles.btn_green}`}
+                onClick={generate}
+              >
                 Generate Slip
               </button>
             </>
@@ -304,60 +291,6 @@ export default function Payroll() {
             </Field>
           </div>
 
-          {["allowances", "deductions"].map((kind) => (
-            <div key={kind} className={`${styles.mt}`}>
-              <div
-                className={`${styles.card_title}`}
-                style={{ textTransform: "capitalize" }}
-              >
-                {kind}
-              </div>
-              {form[kind].map((row, i) => (
-                <div
-                  key={i}
-                  style={{ display: "flex", gap: 8, marginBottom: 7 }}
-                >
-                  <input
-                    placeholder="Name (e.g. HRA)"
-                    value={row.name}
-                    onChange={(e) => setRow(kind, i, "name", e.target.value)}
-                    style={{ flex: 2 }}
-                  />
-                  <input
-                    placeholder="Amount"
-                    type="number"
-                    min="0"
-                    value={row.amount}
-                    onChange={(e) => setRow(kind, i, "amount", e.target.value)}
-                    style={{ flex: 1 }}
-                  />
-                  <button
-                    type="button"
-                    className={`${styles.act_del}`}
-                    onClick={() =>
-                      setForm({
-                        ...form,
-                        [kind]: form[kind].filter((_, idx) => idx !== i),
-                      })
-                    }
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              ))}
-              <button
-                type="button"
-                className={`${styles.btn} ${styles.btn_sm} ${styles.btn_gray}`}
-                onClick={() =>
-                  setForm({ ...form, [kind]: [...form[kind], emptyRow()] })
-                }
-              >
-                <Plus size={12} /> Add{" "}
-                {kind === "allowances" ? "Allowance" : "Deduction"}
-              </button>
-            </div>
-          ))}
-
           <div
             className={`${styles.card} ${styles.card_pad} ${styles.mt}`}
             style={{
@@ -390,7 +323,10 @@ export default function Payroll() {
               >
                 Close
               </button>
-              <button className={`${styles.btn} ${styles.btn_navy}`} onClick={() => window.print()}>
+              <button
+                className={`${styles.btn} ${styles.btn_navy}`}
+                onClick={() => window.print()}
+              >
                 <Printer size={15} /> Print
               </button>
             </>
@@ -403,7 +339,9 @@ export default function Payroll() {
                 {settings.address} · {settings.phone}
               </div>
             </div>
-            <div className={`${styles.band}`}>SALARY SLIP — {printSlip.month}</div>
+            <div className={`${styles.band}`}>
+              SALARY SLIP — {printSlip.month}
+            </div>
             <table style={{ marginBottom: 14 }}>
               <tbody>
                 <tr>
@@ -439,45 +377,23 @@ export default function Payroll() {
                 <tr>
                   <th>Earnings</th>
                   <th style={{ textAlign: "right" }}>Amount</th>
-                  <th>Deductions</th>
-                  <th style={{ textAlign: "right" }}>Amount</th>
                 </tr>
               </thead>
+
               <tbody>
-                {Array.from({
-                  length: Math.max(
-                    printSlip.allowances.length + 1,
-                    printSlip.deductions.length,
-                  ),
-                }).map((_, i) => {
-                  const earn =
-                    i === 0
-                      ? { name: "Basic Salary", amount: printSlip.basicSalary }
-                      : printSlip.allowances[i - 1]
-                  const ded = printSlip.deductions[i]
-                  return (
-                    <tr key={i}>
-                      <td>{earn?.name || ""}</td>
-                      <td style={{ textAlign: "right" }}>
-                        {earn ? `${cur}${earn.amount.toLocaleString()}` : ""}
-                      </td>
-                      <td>{ded?.name || ""}</td>
-                      <td style={{ textAlign: "right" }}>
-                        {ded ? `${cur}${ded.amount.toLocaleString()}` : ""}
-                      </td>
-                    </tr>
-                  )
-                })}
+                <tr>
+                  <td>Basic Salary</td>
+                  <td style={{ textAlign: "right" }}>
+                    {cur}
+                    {printSlip.basicSalary.toLocaleString()}
+                  </td>
+                </tr>
+
                 <tr style={{ fontWeight: 700 }}>
                   <td>Gross Earnings</td>
                   <td style={{ textAlign: "right" }}>
                     {cur}
                     {printSlip.gross.toLocaleString()}
-                  </td>
-                  <td>Total Deductions</td>
-                  <td style={{ textAlign: "right" }}>
-                    {cur}
-                    {printSlip.totalDeductions.toLocaleString()}
                   </td>
                 </tr>
               </tbody>
