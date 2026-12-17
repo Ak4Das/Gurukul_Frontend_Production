@@ -3,6 +3,8 @@ import CrudPage from "../components/CrudPage"
 import { Badge } from "../components/ui"
 import { useLookups } from "../hooks/useLookups"
 import { activityValidationSchema } from "../schema/Activity.schema"
+import { useEffect, useMemo, useState } from "react"
+import { api } from "../api"
 
 const STAFF_TEACHER = ["admin", "clerk", "supervisor", "teacher"]
 
@@ -14,6 +16,28 @@ const classOptions = (lk) =>
 
 export function Activities() {
   const lookups = useLookups(["classes"])
+  const [users, setUsers] = useState([])
+
+  const load = () =>
+    api
+      .get("/users", {
+        params: { role: ["admin", "clerk", "supervisor", "teacher"] },
+      })
+      .then(({ data }) => setUsers(data))
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const userOptions = useMemo(
+    () =>
+      users.map((u) => ({
+        value: u.username,
+        label: `${u.fullName} (${u.role})`,
+      })),
+    [users],
+  )
+
   return (
     <CrudPage
       lookups={lookups}
@@ -79,7 +103,13 @@ export function Activities() {
             type: "date",
             default: new Date().toISOString().slice(0, 10),
           },
-          { name: "inCharge", label: "In-charge", required: true },
+          {
+            name: "inCharge",
+            label: "In-charge",
+            type: "select",
+            options: userOptions,
+            required: true,
+          },
           {
             name: "status",
             label: "Status",

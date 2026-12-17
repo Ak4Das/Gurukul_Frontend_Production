@@ -73,7 +73,7 @@ export function PTM() {
           {
             name: "slots",
             label: "Slot Details",
-            placeholder: "e.g. 09:00-12:00, 15 min each",
+            placeholder: "e.g. 09:00-12:00 (15 min per parent)",
             required: true,
             full: true,
           },
