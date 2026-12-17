@@ -19,13 +19,16 @@ import {
   Confirm,
 } from "../components/ui"
 import styles from "../style/Payroll.module.css"
+import { useFormik } from "formik"
+import { generateSalarySlipSchema } from "../schema/Payroll.schema"
 
 const FORM_INIT = {
   staffId: "",
   month: new Date().toISOString().slice(0, 7),
-  basicSalary: "",
+  salary: "",
   workingDays: 26,
   presentDays: 26,
+  mode: "cash",
 }
 
 export default function Payroll() {
@@ -37,7 +40,6 @@ export default function Payroll() {
   const [showForm, setShowForm] = useState(false)
   const [printSlip, setPrintSlip] = useState(null)
   const [confirm, setConfirm] = useState(null)
-  const [form, setForm] = useState(FORM_INIT)
 
   const load = () => api.get("/payroll").then(({ data }) => setSlips(data))
   useEffect(() => {
@@ -55,27 +57,33 @@ export default function Payroll() {
     }
   }, [])
 
-  const netPreview = Number(form.basicSalary) || 0
+  const formik = useFormik({
+    initialValues: FORM_INIT,
 
-  const setRow = (kind, i, key, val) =>
-    setForm({
-      ...form,
-      [kind]: form[kind].map((r, idx) =>
-        idx === i ? { ...r, [key]: val } : r,
-      ),
-    })
+    validationSchema: generateSalarySlipSchema,
 
-  const generate = async () => {
-    try {
-      await api.post("/payroll", form)
-      notify("Salary slip generated")
-      setShowForm(false)
-      setForm(FORM_INIT)
-      load()
-    } catch (err) {
-      notify(errMsg(err), "error")
-    }
-  }
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        await api.post("/payroll", {
+          ...values,
+          salary: Number(values.salary),
+          workingDays: Number(values.workingDays),
+          presentDays: Number(values.presentDays),
+        })
+
+        notify("Salary slip generated")
+        setShowForm(false)
+        resetForm()
+        load()
+      } catch (err) {
+        notify(errMsg(err), "error")
+      }
+    },
+  })
+
+  console.log(formik.values)
+
+  const netPreview = Number(formik.values.salary) || 0
 
   const doConfirm = async () => {
     const c = confirm
@@ -104,9 +112,9 @@ export default function Payroll() {
     { key: "designation", label: "Designation" },
     { key: "month", label: "Month" },
     {
-      key: "basicSalary",
+      key: "salary",
       label: "Basic",
-      render: (r) => `${cur}${(r.basicSalary || 0).toLocaleString()}`,
+      render: (r) => `${cur}${(r.salary || 0).toLocaleString()}`,
     },
     {
       key: "netPay",
@@ -174,7 +182,10 @@ export default function Payroll() {
         {isPayrollAdmin && (
           <button
             className={`${styles.btn} ${styles.btn_green}`}
-            onClick={() => setShowForm(true)}
+            onClick={() => {
+              formik.resetForm()
+              setShowForm(true)
+            }}
           >
             <Plus size={15} /> Generate Slip
           </button>
@@ -228,10 +239,12 @@ export default function Payroll() {
                 Cancel
               </button>
               <button
+                type="submit"
                 className={`${styles.btn} ${styles.btn_green}`}
-                onClick={generate}
+                onClick={formik.handleSubmit}
+                disabled={formik.isSubmitting}
               >
-                Generate Slip
+                {formik.isSubmitting ? "Generating..." : "Generate Slip"}
               </button>
             </>
           }
@@ -239,55 +252,110 @@ export default function Payroll() {
           <div className={`${styles.form_grid}`}>
             <Field label="Staff Member" required>
               <select
-                value={form.staffId}
-                onChange={(e) => setForm({ ...form, staffId: e.target.value })}
+                name="staffId"
+                value={formik.values.staffId}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               >
                 <option value="">— Select staff —</option>
+
                 {staff.map((s) => (
                   <option key={s._id} value={s._id}>
                     {s.fullName} ({s.role})
                   </option>
                 ))}
               </select>
+
+              {formik.touched.staffId && formik.errors.staffId && (
+                <span className="small" style={{ color: "var(--danger)" }}>
+                  {formik.errors.staffId}
+                </span>
+              )}
             </Field>
             <Field label="Salary Month" required>
               <input
                 type="month"
-                value={form.month}
-                onChange={(e) => setForm({ ...form, month: e.target.value })}
+                name="month"
+                value={formik.values.month}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.month && formik.errors.month && (
+                <span className="small" style={{ color: "var(--danger)" }}>
+                  {formik.errors.month}
+                </span>
+              )}
             </Field>
             <Field label="Basic Salary" required>
               <input
                 type="number"
+                name="salary"
                 min="0"
-                value={form.basicSalary}
-                onChange={(e) =>
-                  setForm({ ...form, basicSalary: e.target.value })
-                }
+                value={formik.values.salary}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.salary && formik.errors.salary && (
+                <span className="small" style={{ color: "var(--danger)" }}>
+                  {formik.errors.salary}
+                </span>
+              )}
             </Field>
             <Field label="Working Days">
               <input
                 type="number"
-                min="0"
+                name="workingDays"
+                min="1"
                 max="31"
-                value={form.workingDays}
-                onChange={(e) =>
-                  setForm({ ...form, workingDays: e.target.value })
-                }
+                value={formik.values.workingDays}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.workingDays && formik.errors.workingDays && (
+                <span className="small" style={{ color: "var(--danger)" }}>
+                  {formik.errors.workingDays}
+                </span>
+              )}
             </Field>
             <Field label="Present Days">
               <input
                 type="number"
+                name="presentDays"
                 min="0"
                 max="31"
-                value={form.presentDays}
-                onChange={(e) =>
-                  setForm({ ...form, presentDays: e.target.value })
-                }
+                value={formik.values.presentDays}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
               />
+
+              {formik.touched.presentDays && formik.errors.presentDays && (
+                <span className="small" style={{ color: "var(--danger)" }}>
+                  {formik.errors.presentDays}
+                </span>
+              )}
+            </Field>
+            <Field label="Payment Mode" required>
+              <select
+                name="mode"
+                value={formik.values.mode}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+              >
+                <option value="cash">Cash</option>
+                <option value="online">Online</option>
+                <option value="check">Check</option>
+                <option value="upi">UPI</option>
+                <option value="card">Card</option>
+              </select>
+
+              {formik.touched.mode && formik.errors.mode && (
+                <span className="small" style={{ color: "var(--danger)" }}>
+                  {formik.errors.mode}
+                </span>
+              )}
             </Field>
           </div>
 
@@ -385,7 +453,7 @@ export default function Payroll() {
                   <td>Basic Salary</td>
                   <td style={{ textAlign: "right" }}>
                     {cur}
-                    {printSlip.basicSalary.toLocaleString()}
+                    {printSlip.salary.toLocaleString()}
                   </td>
                 </tr>
 
