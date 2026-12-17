@@ -33,6 +33,4 @@ export const helpdeskTicketValidationSchema = Yup.object({
   role: Yup.string()
     .oneOf(["student", "parent", "teacher", "staff", "admin"], "Invalid role")
     .required("Role is required"),
-
-  assignedTo: Yup.string().trim().required("Assigned to is required"),
 })

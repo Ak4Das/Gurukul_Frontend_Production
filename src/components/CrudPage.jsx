@@ -18,6 +18,18 @@ export default function CrudPage({ cfg, lookups = {} }) {
   // Check user is authorize or not to perform write operations
   const canWrite = !cfg.writeRoles || cfg.writeRoles.includes(user?.role)
 
+  const canCreate = cfg.createRoles
+    ? cfg.createRoles.includes(user?.role)
+    : canWrite
+
+  const canEdit = cfg.updateRoles
+    ? cfg.updateRoles.includes(user?.role)
+    : canWrite
+
+  const canDelete = cfg.deleteRoles
+    ? cfg.deleteRoles.includes(user?.role)
+    : canWrite
+
   const load = () =>
     api
       .get(cfg.endpoint)
@@ -86,7 +98,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
             <Eye size={15} />
           </button>
         )}
-        {canWrite && (
+        {canEdit && (
           <button
             className="act-edit"
             title="Edit"
@@ -98,7 +110,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
             <Pencil size={15} />
           </button>
         )}
-        {canWrite && (
+        {canDelete && (
           <button
             className="act-del"
             title="Delete"
@@ -125,7 +137,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
           {Icon && <Icon size={20} />} {cfg.title}
         </h2>
         <div className="spacer" />
-        {canWrite && (
+        {canCreate && (
           <button
             className="btn btn-green"
             onClick={() => {
@@ -176,6 +188,14 @@ export default function CrudPage({ cfg, lookups = {} }) {
             {cfg.fields.map((f) => {
               const options =
                 typeof f.options === "function" ? f.options(lookups) : f.options
+              const disabled =
+                typeof f.disabled === "function"
+                  ? f.disabled({
+                      user,
+                      modal,
+                      values,
+                    })
+                  : f.disabled
               return (
                 <Field
                   key={f.name}
@@ -190,6 +210,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
                         value={values[f.name]}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        disabled={disabled}
                       >
                         <option value="">Select</option>
                         {(options || []).map((o) =>
@@ -211,6 +232,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
                         value={values[f.name]}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        disabled={disabled}
                       />
                     ) : f.type === "checkbox" ? (
                       <select
@@ -250,6 +272,7 @@ export default function CrudPage({ cfg, lookups = {} }) {
                         onChange={handleChange}
                         onBlur={handleBlur}
                         placeholder={f.placeholder}
+                        disabled={disabled}
                       />
                     )}
                     {errors[f.name] && touched[f.name] ? (

@@ -4,10 +4,13 @@ import { Badge } from "../components/ui"
 import { useApp } from "../context/AppContext"
 import { helpdeskTicketValidationSchema } from "../schema/Helpdesk.schema"
 
-const ALL = ["admin", "clerk", "supervisor", "teacher", "student", "parent"]
+const COMPLAINANT_ROLES = ["student", "parent", "teacher"]
+
+const STAFF = ["admin", "clerk", "supervisor"]
 
 export function Helpdesk() {
   const { user } = useApp()
+
   return (
     <CrudPage
       cfg={{
@@ -15,7 +18,19 @@ export function Helpdesk() {
         title: "Helpdesk",
         icon: LifeBuoy,
         addLabel: "Raise Ticket",
-        writeRoles: ALL,
+
+        // Only student, parent and teacher can create complaints.
+        createRoles: COMPLAINANT_ROLES,
+
+        // Only admin, clerk and supervisor can edit complaints.
+        updateRoles: STAFF,
+
+        // Only staff can delete complaints.
+        deleteRoles: STAFF,
+
+        // Keep this for compatibility with the shared CrudPage.
+        writeRoles: STAFF,
+
         tabs: [
           {
             key: "open",
@@ -35,7 +50,14 @@ export function Helpdesk() {
             color: "green",
             match: (r) => r.status === "resolved",
           },
+          {
+            key: "closed",
+            label: "Closed",
+            color: "gray",
+            match: (r) => r.status === "closed",
+          },
         ],
+
         columns: [
           {
             key: "subject",
@@ -64,7 +86,7 @@ export function Helpdesk() {
           },
           {
             key: "assignedTo",
-            label: "Assigned To",
+            label: "Last Updated By",
             render: (r) => r.assignedTo || <span className="muted">—</span>,
           },
           {
@@ -73,14 +95,22 @@ export function Helpdesk() {
             render: (r) => <Badge value={r.status} />,
           },
         ],
+
         fields: [
-          { name: "subject", label: "Subject", required: true, full: true },
+          {
+            name: "subject",
+            label: "Subject",
+            required: !STAFF.includes(user.role),
+            full: true,
+            disabled: ({ modal }) => Boolean(modal?.data),
+          },
           {
             name: "description",
             label: "Description",
             type: "textarea",
-            required: true,
+            required: !STAFF.includes(user.role),
             full: true,
+            disabled: ({ modal }) => Boolean(modal?.data),
           },
           {
             name: "category",
@@ -96,7 +126,8 @@ export function Helpdesk() {
               "Other",
             ],
             default: "",
-            required: true,
+            required: !STAFF.includes(user.role),
+            disabled: ({ modal }) => Boolean(modal?.data),
           },
           {
             name: "priority",
@@ -104,32 +135,40 @@ export function Helpdesk() {
             type: "select",
             options: ["low", "medium", "high", "urgent"],
             default: "",
-            required: true,
+            required: !STAFF.includes(user.role),
+            disabled: ({ modal }) => Boolean(modal?.data),
           },
           {
             name: "raisedBy",
             label: "Raised By",
-            default: user?.username,
-            required: true,
+            default: user?.username || "",
+            required: false,
+            disabled: true,
           },
           {
             name: "role",
             label: "Role",
-            type: "select",
-            options: ["student", "parent", "teacher", "staff", "admin"],
-            default: user?.role,
+            default: user?.role || "",
+            required: false,
+            disabled: true,
           },
-          { name: "assignedTo", label: "Assigned To", required: true },
           {
             name: "status",
             label: "Status",
             type: "select",
             options: ["open", "in progress", "resolved", "closed"],
-            default: "",
-            required: true,
+            default: "open",
+            required: false,
+
+            // During creation it is disabled because backend
+            // always creates a complaint as "open".
+            // During staff editing it is enabled.
+            disabled: ({ modal }) => !modal?.data,
           },
         ],
+
         validationSchema: helpdeskTicketValidationSchema,
+
         viewFields: (r) => [
           ["Subject", r.subject],
           ["Category", r.category],
