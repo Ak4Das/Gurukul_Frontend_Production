@@ -9,61 +9,150 @@ export default function Login() {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
-  const [busy, setBusy] = useState(false)
+  const [sending, setSending] = useState(false)
   const navigate = useNavigate()
 
   const submit = async (e) => {
     e.preventDefault()
-    setBusy(true)
+
+    setSending(true)
     setError("")
     try {
       const user = await login(username.trim(), password)
+
       navigate(["student", "parent"].includes(user.role) ? "/portal" : "/")
     } catch (err) {
       setError(errMsg(err))
     } finally {
-      setBusy(false)
+      setSending(false)
     }
   }
 
   return (
-    <div
-      className={`${styles.login_page}`}
-      style={{ flex: 1, minHeight: "calc(100vh - 160px)" }}
-    >
-      <div className={`${styles.login_card}`}>
-        <h1>{settings.schoolName || "Gurukul"}</h1>
-        <div className={`${styles.sub}`}>
-          School Management System — Sign in to continue
-        </div>
-        {error && <div className={`${styles.login_error}`}>{error}</div>}
-        <form onSubmit={submit} style={{ display: "grid", gap: 13 }}>
-          <div className={`${styles.field}`}>
-            <label>Username</label>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. admin"
-              autoFocus
-            />
+    <div className={styles.login_page}>
+      <div className={styles.login_wrapper}>
+        {/* Left branding section */}
+
+        <section className={styles.brand_section}>
+          <div className={styles.brand_content}>
+
+            <div className={styles.brand_name}>
+              {settings.schoolName || "Gurukul"}
+            </div>
+
+            <div className={styles.brand_tagline}>ज्ञानम् परमम् ध्येयम्</div>
+
+            <div className={styles.brand_description}>
+              A smarter and simpler way to manage your school, students,
+              academics and everyday operations.
+            </div>
+
+            <div className={styles.brand_features}>
+              <div className={styles.feature_item}>
+                <span className={styles.feature_icon}>✓</span>
+                <span>Student Management</span>
+              </div>
+
+              <div className={styles.feature_item}>
+                <span className={styles.feature_icon}>✓</span>
+                <span>Academic Management</span>
+              </div>
+
+              <div className={styles.feature_item}>
+                <span className={styles.feature_icon}>✓</span>
+                <span>Fees &amp; Accounts</span>
+              </div>
+            </div>
           </div>
-          <div className={`${styles.field}`}>
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
+
+        </section>
+
+        {/* Login section */}
+
+        <section className={styles.form_section}>
+          <div className={styles.login_card}>
+            <div className={styles.mobile_logo}>
+            </div>
+
+            <div className={styles.form_header}>
+              <span className={styles.welcome}>Welcome back</span>
+
+              <h1>Sign in to your account</h1>
+
+              <p>
+                Enter your credentials to continue to the Gurukul management
+                system.
+              </p>
+            </div>
+
+            {error && (
+              <div className={styles.login_error}>
+                <span className={styles.error_icon}>!</span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={submit} className={styles.login_form}>
+              <div className={styles.field}>
+                <label htmlFor="username">Username</label>
+
+                <div className={styles.input_wrapper}>
+                  <span className={styles.input_icon}>@</span>
+
+                  <input
+                    id="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Enter your username"
+                    autoFocus
+                    autoComplete="username"
+                  />
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor="password">Password</label>
+
+                <div className={styles.input_wrapper}>
+                  <span className={styles.input_icon}>•</span>
+
+                  <input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className={styles.sign_in_button}
+                disabled={sending}
+              >
+                {sending ? (
+                  <>
+                    <span className={styles.spinner}></span>
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    Sign In
+                    <span className={styles.arrow}>→</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className={styles.security_note}>
+              <span className={styles.lock_icon}>🔒</span>
+
+              <span>Your login information is securely protected.</span>
+            </div>
           </div>
-          <button
-            className={`${styles.btn} ${styles.btn_navy}`}
-            disabled={busy}
-            style={{ justifyContent: "center", padding: 11 }}
-          >
-            {busy ? "Signing in…" : "Sign In"}
-          </button>
-        </form>
+        </section>
       </div>
     </div>
   )
