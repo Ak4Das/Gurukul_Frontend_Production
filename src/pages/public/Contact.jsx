@@ -1,7 +1,16 @@
 import { useState } from "react"
-import { MapPin, Phone, Mail, Globe, Clock, Send } from "lucide-react"
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Globe,
+  Clock,
+  Send,
+  CheckCircle2,
+} from "lucide-react"
 import { useApp } from "../../context/AppContext"
 import { Field } from "../../components/ui"
+import styles from "../../style/Contact.module.css"
 
 export default function Contact() {
   const { settings, notify } = useApp()
@@ -81,179 +90,212 @@ export default function Contact() {
   ]
 
   return (
-    <>
-      <section className="hero" style={{ padding: "60px min(6vw, 70px)" }}>
-        <h1 style={{ fontSize: "clamp(26px, 3.6vw, 40px)" }}>Contact Us</h1>
+    <div className={styles.page}>
+      {/* Hero */}
+      <section className={styles.hero}>
+        <div className={styles.heroGlow}></div>
 
-        <p>
-          Questions about admissions, fees or anything else? We'd love to hear
-          from you.
-        </p>
+        <div className={styles.heroContent}>
+          <span className={styles.eyebrow}>
+            <span className={styles.eyebrowDot}></span>
+            We are here to help
+          </span>
+
+          <h1 className={styles.heroTitle}>
+            Let's Start a<span> Conversation</span>
+          </h1>
+
+          <p className={styles.heroText}>
+            Have questions about admissions, fees, academics or anything else?
+            Reach out to us and our school office will be happy to assist you.
+          </p>
+        </div>
       </section>
 
-      <section className="public-section">
-        <div className="grid-2" style={{ alignItems: "start" }}>
+      {/* Contact Content */}
+      <section className={styles.section}>
+        <div className={styles.contactGrid}>
           {/* Contact Information */}
-          <div className="card card-pad">
-            <div className="card-title">Get in Touch</div>
+          <div className={styles.infoCard}>
+            <div className={styles.infoHeader}>
+              <span className={styles.sectionLabel}>CONTACT INFORMATION</span>
 
-            {info.map((i) => (
-              <div
-                key={i.label}
-                style={{
-                  display: "flex",
-                  gap: 12,
-                  padding: "10px 0",
-                  borderBottom: "1px solid var(--border)",
-                }}
-              >
-                <div
-                  className="fi"
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 9,
-                    background: "var(--primary)",
-                    color: "#fff",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <i.icon size={17} />
-                </div>
+              <h2>Get in Touch</h2>
 
-                <div>
-                  <div
-                    className="small muted"
-                    style={{
-                      textTransform: "uppercase",
-                      fontWeight: 700,
-                      letterSpacing: ".5px",
-                    }}
-                  >
-                    {i.label}
+              <p>
+                Whether you are a parent, student or prospective family, our
+                team is ready to help.
+              </p>
+            </div>
+
+            <div className={styles.infoList}>
+              {info.map((item) => {
+                const Icon = item.icon
+
+                return (
+                  <div className={styles.infoItem} key={item.label}>
+                    <div className={styles.iconBox}>
+                      <Icon size={19} strokeWidth={1.8} />
+                    </div>
+
+                    <div className={styles.infoContent}>
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
+                    </div>
                   </div>
-
-                  <b>{i.value}</b>
-                </div>
-              </div>
-            ))}
+                )
+              })}
+            </div>
           </div>
 
-          {/* Contact Form */}
-          <div className="card card-pad">
-            <div className="card-title">Send a Message</div>
+          {/* Form */}
+          <div className={styles.formCard}>
+            {!sent ? (
+              <>
+                <div className={styles.formHeader}>
+                  <div>
+                    <span className={styles.sectionLabel}>SEND AN ENQUIRY</span>
 
-            {sent ? (
-              <div
-                style={{
-                  textAlign: "center",
-                  padding: "40px 10px",
-                }}
-              >
-                <Send size={40} style={{ color: "var(--accent)" }} />
+                    <h2>Send a Message</h2>
+                  </div>
 
-                <h3 style={{ margin: "14px 0 6px" }}>
-                  Thank you, {form.name || "friend"}!
-                </h3>
-
-                <p className="muted">
-                  Your message has been received. The school office will reply
-                  to <b>{form.email || "your email"}</b> shortly.
-                </p>
-              </div>
-            ) : (
-              <form
-                onSubmit={submit}
-                style={{
-                  display: "grid",
-                  gap: 13,
-                }}
-              >
-                <div className="form-grid">
-                  <Field label="Your Name" required>
-                    <input
-                      type="text"
-                      name="name"
-                      required
-                      value={form.name}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          name: e.target.value,
-                        })
-                      }
-                    />
-                  </Field>
-
-                  <Field label="Email" required>
-                    <input
-                      type="email"
-                      name="email"
-                      required
-                      value={form.email}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          email: e.target.value,
-                        })
-                      }
-                    />
-                  </Field>
                 </div>
 
-                <Field label="Subject">
-                  <input
-                    type="text"
-                    name="subject"
-                    value={form.subject}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        subject: e.target.value,
-                      })
-                    }
-                    placeholder="e.g. Admission enquiry for Class 1"
-                  />
-                </Field>
+                <p className={styles.formDescription}>
+                  Fill in the details below and we'll get back to you as soon as
+                  possible.
+                </p>
 
-                <Field label="Message" required>
-                  <textarea
-                    name="message"
-                    required
-                    rows={5}
-                    value={form.message}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        message: e.target.value,
-                      })
-                    }
-                  />
-                </Field>
+                <form onSubmit={submit} className={styles.form}>
+                  <div className={styles.formGrid}>
+                    <Field label="Your Name" required>
+                      <input
+                        className={styles.input}
+                        type="text"
+                        name="name"
+                        required
+                        value={form.name}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            name: e.target.value,
+                          })
+                        }
+                        placeholder="Enter your name"
+                      />
+                    </Field>
+
+                    <Field label="Email Address" required>
+                      <input
+                        className={styles.input}
+                        type="email"
+                        name="email"
+                        required
+                        value={form.email}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            email: e.target.value,
+                          })
+                        }
+                        placeholder="you@example.com"
+                      />
+                    </Field>
+                  </div>
+
+                  <Field label="Subject">
+                    <input
+                      className={styles.input}
+                      type="text"
+                      name="subject"
+                      value={form.subject}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          subject: e.target.value,
+                        })
+                      }
+                      placeholder="e.g. Admission enquiry for Class 1"
+                    />
+                  </Field>
+
+                  <Field label="Message" required>
+                    <textarea
+                      className={`${styles.input} ${styles.textarea}`}
+                      name="message"
+                      required
+                      rows={6}
+                      value={form.message}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          message: e.target.value,
+                        })
+                      }
+                      placeholder="How can we help you?"
+                    />
+                  </Field>
+
+                  <button
+                    type="submit"
+                    className={styles.submitButton}
+                    disabled={sending}
+                  >
+                    {sending ? (
+                      <>
+                        <span className={styles.spinner}></span>
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        Send Message
+                        <Send size={16} />
+                      </>
+                    )}
+                  </button>
+
+                  <p className={styles.formNote}>
+                    Your information is only used to respond to your enquiry.
+                  </p>
+                </form>
+              </>
+            ) : (
+              <div className={styles.success}>
+                <div className={styles.successIcon}>
+                  <CheckCircle2 size={42} />
+                </div>
+
+                <span className={styles.sectionLabel}>MESSAGE RECEIVED</span>
+
+                <h2>Thank you, {form.name || "friend"}!</h2>
+
+                <p>
+                  Your message has been successfully received. Our school office
+                  will reply to <strong>{form.email || "your email"}</strong>{" "}
+                  shortly.
+                </p>
 
                 <button
-                  type="submit"
-                  className="btn btn-green"
-                  disabled={sending}
-                  style={{
-                    justifyContent: "center",
-                    padding: 11,
-                    opacity: sending ? 0.7 : 1,
-                    cursor: sending ? "not-allowed" : "pointer",
+                  type="button"
+                  className={styles.newMessageButton}
+                  onClick={() => {
+                    setForm({
+                      name: "",
+                      email: "",
+                      subject: "",
+                      message: "",
+                    })
+
+                    setSent(false)
                   }}
                 >
-                  <Send size={15} />
-
-                  {sending ? "Sending..." : "Send Message"}
+                  Send Another Message
                 </button>
-              </form>
+              </div>
             )}
           </div>
         </div>
       </section>
-    </>
+    </div>
   )
 }
