@@ -138,63 +138,219 @@ function plainValue(col, row) {
 }
 
 //! DataTable
-export function DataTable({ columns, rows, defaultPageSize = 10, footer }) {
-  // Handle searchbar input
-  const [search, setSearch] = useState("")
-  // Controls total entries displayed on page
-  const [pageSize, setPageSize] = useState(defaultPageSize)
-  // Current page (page started from 0)
-  const [page, setPage] = useState(0)
-  // Handle sort by which property
-  const [sortBy, setSortBy] = useState(null)
-  // Handle sort by which direction (asc or desc)
-  const [sortDir, setSortDir] = useState(1)
+export function DataTable({
+  columns,
+  rows,
+  defaultPageSize = 10,
+  footer,
+
+  // Server-side mode
+  serverSide = false,
+  total = 0,
+  page: serverPage = 0,
+  pageSize: serverPageSize = defaultPageSize,
+  search: serverSearch = "",
+  sortBy: serverSortBy = null,
+  sortDir: serverSortDir = 1,
+  loading = false,
+  onSearchChange,
+  onPageChange,
+  onPageSizeChange,
+  onSortChange,
+}) {
+  // ==========================================
+  // Client-side state
+  // ==========================================
+
+  const [clientSearch, setClientSearch] = useState("")
+  const [clientPageSize, setClientPageSize] = useState(defaultPageSize)
+  const [clientPage, setClientPage] = useState(0)
+  const [clientSortBy, setClientSortBy] = useState(null)
+  const [clientSortDir, setClientSortDir] = useState(1)
+
+  // ==========================================
+  // Determine active state
+  // ==========================================
+
+  const search = serverSide ? serverSearch : clientSearch
+
+  const pageSize = serverSide ? serverPageSize : clientPageSize
+
+  const page = serverSide ? serverPage : clientPage
+
+  const sortBy = serverSide ? serverSortBy : clientSortBy
+
+  const sortDir = serverSide ? serverSortDir : clientSortDir
+
+  // ==========================================
+  // Existing client-side filtering/sorting
+  // ==========================================
 
   const filtered = useMemo(() => {
+    if (serverSide) {
+      return rows
+    }
+
     let entries = rows
-    if (search) {
-      const searchValue = search.toLowerCase()
+
+    if (clientSearch) {
+      const searchValue = clientSearch.toLowerCase()
+
       entries = rows.filter((r) =>
         columns.some((c) =>
           String(plainValue(c, r)).toLowerCase().includes(searchValue),
         ),
       )
     }
-    if (sortBy) {
-      const c = columns.find((col) => (col.key || col.label) === sortBy)
+
+    if (clientSortBy) {
+      const c = columns.find((col) => (col.key || col.label) === clientSortBy)
+
       entries = [...entries].sort((a, b) => {
         const aValue = plainValue(c, a)
         const bValue = plainValue(c, b)
-        // The parseFloat() method parses a value as a string and returns the first number.
+
         const aNum = parseFloat(aValue)
         const bNum = parseFloat(bValue)
+
         if (!Number.isNaN(aNum) && !Number.isNaN(bNum)) {
-          return (aNum - bNum) * sortDir
+          return (aNum - bNum) * clientSortDir
         }
-        // localeCompare() string method compares two string in alphabetical order
-        // "Apple".localeCompare("Banana") Result -1 means "Apple comes before Banana"
-        // "Banana".localeCompare("Apple") Result 1 means "Banana comes after Apple"
-        // "Apple".localeCompare("Apple") Result 0
-        return String(aValue).localeCompare(String(bValue)) * sortDir
+
+        return String(aValue).localeCompare(String(bValue)) * clientSortDir
       })
     }
-    return entries
-  }, [rows, search, sortBy, sortDir, columns])
 
-  // Count total pages in pagination
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const slice = filtered.slice(page * pageSize, page * pageSize + pageSize)
+    return entries
+  }, [rows, columns, clientSearch, clientSortBy, clientSortDir, serverSide])
+
+  // ==========================================
+  // Pagination
+  // ==========================================
+
+  const pages = serverSide
+    ? Math.max(1, Math.ceil(total / pageSize))
+    : Math.max(1, Math.ceil(filtered.length / pageSize))
+
+  const slice = serverSide
+    ? rows
+    : filtered.slice(page * pageSize, page * pageSize + pageSize)
+
+  // ==========================================
+  // Search handler
+  // ==========================================
+
+  const handleSearchChange = (value) => {
+    if (serverSide) {
+      onSearchChange?.(value)
+      return
+    }
+
+    setClientSearch(value)
+    setClientPage(0)
+  }
+
+  // ==========================================
+  // Page size handler
+  // ==========================================
+
+  const handlePageSizeChange = (value) => {
+    if (serverSide) {
+      onPageSizeChange?.(value)
+      return
+    }
+
+    setClientPageSize(value)
+    setClientPage(0)
+  }
+
+  // ==========================================
+  // Page handler
+  // ==========================================
+
+  const handlePageChange = (newPage) => {
+    if (serverSide) {
+      onPageChange?.(newPage)
+      return
+    }
+
+    setClientPage(newPage)
+  }
+
+  // ==========================================
+  // Sort handler
+  // ==========================================
+
+  const handleSort = (column) => {
+    if (column.sortable === false) {
+      return
+    }
+
+    const key = column.key || column.label
+
+    let nextDir = 1
+
+    if (sortBy === key) {
+      nextDir = -sortDir
+    }
+
+    if (serverSide) {
+      onSortChange?.(key, nextDir)
+      return
+    }
+
+    if (clientSortBy === key) {
+      setClientSortDir(-clientSortDir)
+    } else {
+      setClientSortBy(key)
+      setClientSortDir(1)
+    }
+  }
+
+  // ==========================================
+  // Visible page numbers
+  // ==========================================
+
+  const visiblePages = useMemo(() => {
+    const maxButtons = 7
+
+    if (pages <= maxButtons) {
+      return Array.from({ length: pages }, (_, i) => i)
+    }
+
+    if (!serverSide) {
+      return Array.from({ length: maxButtons }, (_, i) => i)
+    }
+
+    let start = Math.max(0, page - 3)
+
+    if (start + maxButtons > pages) {
+      start = pages - maxButtons
+    }
+
+    return Array.from({ length: maxButtons }, (_, i) => start + i)
+  }, [pages, page, serverSide])
+
+  // ==========================================
+  // Display totals
+  // ==========================================
+
+  const displayTotal = serverSide ? total : filtered.length
+
+  const displayStart = displayTotal === 0 ? 0 : page * pageSize + 1
+
+  const displayEnd = serverSide
+    ? Math.min(displayTotal, (page + 1) * pageSize)
+    : Math.min(filtered.length, (page + 1) * pageSize)
 
   return (
     <div className="table-card">
       <div className="table-toolbar no-print">
         <span className="small muted">Show</span>
+
         <select
           value={pageSize}
-          onChange={(e) => {
-            setPageSize(+e.target.value)
-            setPage(0)
-          }}
+          onChange={(e) => handlePageSizeChange(Number(e.target.value))}
           style={{
             border: "1px solid var(--border)",
             borderRadius: 6,
@@ -202,106 +358,118 @@ export function DataTable({ columns, rows, defaultPageSize = 10, footer }) {
           }}
         >
           {[10, 25, 50, 100].map((n) => (
-            <option key={n}>{n}</option>
+            <option key={n} value={n}>
+              {n}
+            </option>
           ))}
         </select>
+
         <span className="small muted">entries</span>
+
         <div className="spacer" />
+
         <div className="mini-search">
           <Search size={14} />
+
           <input
             placeholder="Search..."
             value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(0)
-            }}
+            onChange={(e) => handleSearchChange(e.target.value)}
           />
         </div>
       </div>
+
       <div className="table-wrap">
         <table className="data-table">
           <thead>
             <tr>
-              {columns.map((c) => (
-                <th
-                  key={c.key || c.label}
-                  className={c.sortable === false ? "" : "sortable"}
-                  onClick={() => {
-                    if (c.sortable === false) return
-                    const k = c.key || c.label
-                    if (sortBy === k) {
-                      setSortDir(-sortDir)
-                    } else {
-                      setSortBy(k)
-                      setSortDir(1)
-                    }
-                  }}
-                >
-                  <div style={{ display: "flex", gap: "5px" }}>
-                    <span>{c.label}</span>
-                    {sortBy === (c.key || c.label) ? (
-                      sortDir === 1 ? (
-                        <MoveUp size={15} className="sort-icon" />
+              {columns.map((c) => {
+                const key = c.key || c.label
+
+                return (
+                  <th
+                    key={key}
+                    className={c.sortable === false ? "" : "sortable"}
+                    onClick={() => handleSort(c)}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        gap: "5px",
+                      }}
+                    >
+                      <span>{c.label}</span>
+
+                      {sortBy === key ? (
+                        sortDir === 1 ? (
+                          <MoveUp size={15} className="sort-icon" />
+                        ) : (
+                          <MoveDown size={15} className="sort-icon" />
+                        )
+                      ) : c.label !== "Actions" ? (
+                        <ArrowUpDown size={15} className="sort-icon" />
                       ) : (
-                        <MoveDown size={15} className="sort-icon" />
-                      )
-                    ) : c.label !== "Actions" ? (
-                      <ArrowUpDown size={15} className="sort-icon" />
-                    ) : (
-                      ""
-                    )}
-                  </div>
-                </th>
-              ))}
+                        ""
+                      )}
+                    </div>
+                  </th>
+                )
+              })}
             </tr>
           </thead>
+
           <tbody>
-            {slice.length === 0 && (
+            {loading ? (
+              <tr className="empty-row">
+                <td colSpan={columns.length}>Loading...</td>
+              </tr>
+            ) : slice.length === 0 ? (
               <tr className="empty-row">
                 <td colSpan={columns.length}>No records found</td>
               </tr>
+            ) : (
+              slice.map((r) => (
+                <tr key={r._id}>
+                  {columns.map((c) => (
+                    <td key={c.key || c.label}>
+                      {c.render ? c.render(r) : plainValue(c, r)}
+                    </td>
+                  ))}
+                </tr>
+              ))
             )}
-            {slice.map((r, i) => (
-              <tr key={r._id}>
-                {columns.map((c) => (
-                  <td key={c.key || c.label}>
-                    {c.render ? c.render(r) : plainValue(c, r)}
-                  </td>
-                ))}
-              </tr>
-            ))}
           </tbody>
         </table>
       </div>
+
       <div className="table-foot no-print">
         <span>
-          Showing {filtered.length === 0 ? 0 : page * pageSize + 1} to{" "}
-          {Math.min(filtered.length, (page + 1) * pageSize)} of{" "}
-          {filtered.length} entries
+          Showing {displayStart} to {displayEnd} of {displayTotal} entries
         </span>
+
         {footer}
+
         <div className="pages">
-          {/* Previous btn */}
-          <button disabled={page === 0} onClick={() => setPage(page - 1)}>
+          <button
+            disabled={page === 0}
+            onClick={() => handlePageChange(page - 1)}
+          >
             Previous
           </button>
-          {/* Display 7 pagination buttons */}
-          {Array.from({ length: pages }) // Array.from({ length: 10 }) creates an array with 10 no. of entries and each entry is undefined
-            .slice(0, 7)
-            .map((_, i) => (
-              <button
-                key={i}
-                className={i === page ? "on" : ""}
-                onClick={() => setPage(i)}
-              >
-                {i + 1}
-              </button>
-            ))}
-          {/* Next btn */}
+
+          {visiblePages.map((pageNumber) => (
+            <button
+              key={pageNumber}
+              className={pageNumber === page ? "on" : ""}
+              onClick={() => handlePageChange(pageNumber)}
+            >
+              {pageNumber + 1}
+            </button>
+          ))}
+
           <button
             disabled={page === pages - 1}
-            onClick={() => setPage(page + 1)}
+            onClick={() => handlePageChange(page + 1)}
           >
             Next
           </button>

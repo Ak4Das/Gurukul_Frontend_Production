@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import {
   GraduationCap,
   Plus,
@@ -32,69 +32,197 @@ export default function Students() {
   const { notify, settings, user } = useApp()
   const { classes } = useLookups(["classes"])
   // Primary state holding the array of student entities retrieved from the backend API.
+  // ==========================================
+  // Students table data
+  // ==========================================
+
   const [rows, setRows] = useState([])
-  // Controls UI tab filtering ("all", "active", "inactive", "transferred", "passed out", "suspended")
+
+  // ==========================================
+  // Server-side table state
+  // ==========================================
+
+  // DataTable uses 0-based page numbers internally.
+  const [page, setPage] = useState(0)
+
+  const [pageSize, setPageSize] = useState(10)
+
+  const [search, setSearch] = useState("")
+
+  const [sortBy, setSortBy] = useState("admissionNo")
+
+  const [sortDir, setSortDir] = useState(1)
+
+  const [total, setTotal] = useState(0)
+
+  const [loading, setLoading] = useState(false)
+
+  // Used to refresh the current server-side page
+  // after add/update/delete.
+  const [reloadKey, setReloadKey] = useState(0)
+
+  // ==========================================
+  // Status tabs
+  // ==========================================
+
   const [tab, setTab] = useState("all")
-  // Controls users filter preferences
+
+  // ==========================================
+  // Server-provided status counts
+  // ==========================================
+
+  const [counts, setCounts] = useState({
+    all: 0,
+    active: 0,
+    inactive: 0,
+    transferred: 0,
+    "passed-out": 0,
+    suspended: 0,
+  })
+
+  // ==========================================
+  // Filters
+  // ==========================================
+
   const [filters, setFilters] = useState({
     classId: "",
     gender: "",
     hasAllergies: false,
   })
-  // controlling overlay modals on Students page
-  // {type: 'form'|'fees'|'attendance'|'results'|'parents'|'view', data}
+
+  // ==========================================
+  // Modals
+  // ==========================================
+
   const [modal, setModal] = useState(null)
-  // Control mount or unmount confirm component
+
   const [confirmDel, setConfirmDel] = useState(null)
-  // Check user is authorize or not to perform write operations
+
+  // ==========================================
+  // Permissions
+  // ==========================================
+
   const canWrite = ["admin", "clerk", "supervisor"].includes(user?.role)
+
   const [params] = useSearchParams()
 
-  const load = () => api.get("/students").then(({ data }) => setRows(data))
+  // ==========================================
+  // Server-side Students request
+  // ==========================================
 
   useEffect(() => {
-    load()
-  }, [])
+    let cancelled = false
+
+    /*
+     * Small debounce for search.
+     *
+     * This prevents an API request for every single
+     * keystroke while the user is typing.
+     */
+    const timer = setTimeout(
+      async () => {
+        try {
+          setLoading(true)
+
+          const { data } = await api.get("/students", {
+            params: {
+              paginated: true,
+
+              // Backend page is 1-based.
+              page: page + 1,
+
+              limit: pageSize,
+
+              search: search.trim() || undefined,
+
+              status: tab === "all" ? undefined : tab,
+
+              classId: filters.classId || undefined,
+
+              gender: filters.gender || undefined,
+
+              hasAllergies: filters.hasAllergies ? "true" : undefined,
+
+              sortBy,
+
+              sortOrder: sortDir === 1 ? "asc" : "desc",
+            },
+          })
+
+          if (cancelled) {
+            return
+          }
+
+          setRows(data.data || [])
+
+          setTotal(data.pagination?.total || 0)
+
+          setCounts(
+            data.counts || {
+              all: 0,
+              active: 0,
+              inactive: 0,
+              transferred: 0,
+              "passed-out": 0,
+              suspended: 0,
+            },
+          )
+
+          /*
+           * Backend tells us the valid page.
+           *
+           * This is especially useful after deleting the last
+           * record from the last page.
+           */
+          const backendPage = Math.max(1, data.pagination?.page || 1)
+
+          if (backendPage - 1 !== page) {
+            setPage(backendPage - 1)
+          }
+        } catch (e) {
+          if (!cancelled) {
+            notify(errMsg(e), "error")
+          }
+        } finally {
+          if (!cancelled) {
+            setLoading(false)
+          }
+        }
+      },
+      search.trim() ? 300 : 0,
+    )
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [page, pageSize, search, tab, filters, sortBy, sortDir, reloadKey, notify])
+
+  // ==========================================
+  // URL class filter
+  // ==========================================
 
   useEffect(() => {
-    if (params.get("classId")) {
-      setFilters((p) => ({ ...p, classId: params.get("classId") }))
+    const classId = params.get("classId")
+
+    if (classId) {
+      setFilters((previous) => ({
+        ...previous,
+        classId,
+      }))
+
+      setPage(0)
     }
   }, [params])
 
-  const counts = useMemo(() => {
-    const count = { all: rows.length }
-    for (const status of [
-      "active",
-      "inactive",
-      "transferred",
-      "passed-out",
-      "suspended",
-    ]) {
-      count[status] = rows.filter((r) => r.status === status).length
-    }
-    return count
-  }, [rows])
+  // ==========================================
+  // Filter helper
+  // ==========================================
 
-  const filtered = useMemo(
-    () =>
-      rows.filter((r) => {
-        if (tab !== "all" && r.status !== tab) {
-          return false
-        }
-        if (filters.classId && r.classId !== filters.classId) {
-          return false
-        }
-        if (filters.gender && r.gender !== filters.gender) {
-          return false
-        }
-        if (filters.hasAllergies && !r.allergies) {
-          return false
-        }
-        return true
-      }),
-    [rows, tab, filters],
-  )
+  const updateFilters = (nextFilters) => {
+    setFilters(nextFilters)
+    setPage(0)
+  }
 
   const openAdd = () => {
     formik.setValues({
@@ -176,7 +304,7 @@ export default function Students() {
             name: `${values.firstName} ${values.lastName}`.trim(),
           })
         }
-        load()
+        setReloadKey((value) => value + 1)
         action.resetForm()
       } catch (e) {
         notify(errMsg(e), "error")
@@ -345,9 +473,17 @@ export default function Students() {
 
       <StatusTabs
         active={tab}
-        onChange={setTab}
+        onChange={(value) => {
+          setTab(value)
+          setPage(0)
+        }}
         tabs={[
-          { key: "all", label: "All", count: counts.all, color: "navy" },
+          {
+            key: "all",
+            label: "All",
+            count: counts.all,
+            color: "navy",
+          },
           {
             key: "active",
             label: "Active",
@@ -382,19 +518,22 @@ export default function Students() {
       />
 
       <FilterBar
-        onClear={() =>
-          setFilters({
+        onClear={() => {
+          updateFilters({
             classId: "",
             gender: "",
             hasAllergies: false,
           })
-        }
+        }}
       >
         <Field label="Class">
           <select
             value={filters.classId}
             onChange={(e) =>
-              setFilters({ ...filters, classId: e.target.value })
+              updateFilters({
+                ...filters,
+                classId: e.target.value,
+              })
             }
           >
             <option value="">All Classes</option>
@@ -408,7 +547,12 @@ export default function Students() {
         <Field label="Gender">
           <select
             value={filters.gender}
-            onChange={(e) => setFilters({ ...filters, gender: e.target.value })}
+            onChange={(e) =>
+              updateFilters({
+                ...filters,
+                gender: e.target.value,
+              })
+            }
           >
             <option value="">All Genders</option>
             <option>Male</option>
@@ -431,7 +575,10 @@ export default function Students() {
               style={{ width: "auto" }}
               checked={filters.hasAllergies}
               onChange={(e) =>
-                setFilters({ ...filters, hasAllergies: e.target.checked })
+                updateFilters({
+                  ...filters,
+                  hasAllergies: e.target.checked,
+                })
               }
             />
             <span className="txt-red">⚠ Has allergies</span>
@@ -439,7 +586,34 @@ export default function Students() {
         </Field>
       </FilterBar>
 
-      <DataTable columns={columns} rows={filtered} />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        serverSide
+        total={total}
+        page={page}
+        pageSize={pageSize}
+        search={search}
+        sortBy={sortBy}
+        sortDir={sortDir}
+        loading={loading}
+        onSearchChange={(value) => {
+          setSearch(value)
+          setPage(0)
+        }}
+        onPageChange={(value) => {
+          setPage(value)
+        }}
+        onPageSizeChange={(value) => {
+          setPageSize(value)
+          setPage(0)
+        }}
+        onSortChange={(key, direction) => {
+          setSortBy(key)
+          setSortDir(direction)
+          setPage(0)
+        }}
+      />
 
       {/* Add / Edit form */}
       {modal?.type === "form" && (
@@ -1160,8 +1334,10 @@ export default function Students() {
           onYes={async () => {
             try {
               await api.delete(`/students/${confirmDel._id}`)
+
               notify("Student deleted")
-              load()
+
+              setReloadKey((value) => value + 1)
             } catch (e) {
               notify(errMsg(e), "error")
             }
