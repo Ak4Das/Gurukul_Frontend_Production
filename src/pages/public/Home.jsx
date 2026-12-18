@@ -1,157 +1,295 @@
 import { Link } from "react-router-dom"
+
 import {
   GraduationCap,
   Users,
   Wallet,
   ClipboardList,
-  Library,
   UserCheck,
   ShieldCheck,
   CalendarRange,
-  Megaphone,
   BadgeIndianRupee,
   Boxes,
-  Palette,
+  ArrowRight,
+  CheckCircle2,
+  BarChart3,
+  School,
+  BookOpen,
 } from "lucide-react"
+
 import { useApp } from "../../context/AppContext"
+import styles from "../../style/Home.module.css"
 
 const FEATURES = [
   {
     icon: GraduationCap,
     title: "Admissions & Students",
-    desc: "Full admission pipeline — register, enroll, auto-create logins for students and parents, with medical notes, transport and house tracking.",
+    desc: "Manage registrations, admissions, student profiles and enrollments from one place.",
   },
   {
     icon: UserCheck,
-    title: "Smart Attendance",
-    desc: "Color-coded daily attendance with bulk actions, copy-from-yesterday, and per-student reports for any date range.",
+    title: "Attendance",
+    desc: "Record daily attendance, use bulk actions and generate student attendance reports.",
   },
   {
     icon: ClipboardList,
     title: "Exams & Results",
-    desc: "Marks entry with auto-grading, draft → submit → lock workflow, admin-only publishing, toppers and printable report cards.",
+    desc: "Handle marks, grading, result publishing, toppers and printable report cards.",
   },
   {
     icon: Wallet,
     title: "Fees & Finance",
-    desc: "One-click fee computation, five payment modes, printable A4 receipts, daily accounts and outstanding tracking.",
+    desc: "Compute student dues, record payments and track outstanding fees with ease.",
   },
   {
     icon: BadgeIndianRupee,
-    title: "Payroll & Salary Slips",
-    desc: "Generate monthly salary slips with allowances and deductions, mark paid, and print professional A4 slips.",
-  },
-  {
-    icon: Library,
-    title: "Library Management",
-    desc: "Complete books catalog, issue/return circulation desk, due dates, automatic late fines and overdue alerts.",
+    title: "Payroll",
+    desc: "Generate monthly salary slips, record payments and maintain salary records.",
   },
   {
     icon: CalendarRange,
     title: "Timetable",
-    desc: "Weekly period planner per class.",
-  },
-  {
-    icon: Megaphone,
-    title: "Communication",
-    desc: "Notices with audience targeting, school calendar, PTM scheduling, helpdesk and complaint tracking.",
+    desc: "Plan weekly class periods and organize your school's academic schedule.",
   },
   {
     icon: Boxes,
     title: "Assets & Inventory",
-    desc: "Asset tags with maintenance expense history, and consumable stock with reorder-level alerts.",
+    desc: "Track assets, maintenance expenses, stock levels and reorder requirements.",
   },
   {
     icon: ShieldCheck,
     title: "Role-Based Access",
-    desc: "Six roles — Admin, Clerk, Supervisor, Teacher, Student, Parent — each with their own dashboard and permissions.",
+    desc: "Give administrators, teachers, students and parents secure role-specific access.",
   },
   {
     icon: Users,
     title: "Parent Portal",
-    desc: "Parents see all their children in one dashboard — attendance, published results, fee balances and notices.",
-  },
-  {
-    icon: Palette,
-    title: "Your Branding",
-    desc: "Built-in theme customizer — change primary and accent colors of the whole app to match your school.",
+    desc: "Parents can view children, attendance, results, fees and important notices.",
   },
 ]
 
 export default function Home() {
   const { settings, user } = useApp()
 
+  const schoolName = settings.schoolName || "Gurukul"
+
   return (
-    <>
-      <section className="hero">
-        <h1>
-          Run Your Entire School from{" "}
-          <span className="hl">One Beautiful Dashboard</span>
-        </h1>
-        <p>
-          {settings.schoolName || "Demo School"} uses a complete management
-          platform covering admissions, attendance, exams, fees, payroll,
-          library and much more — for staff, teachers, students and parents.
-        </p>
-        <div className="cta-row">
-          <Link
-            to={user ? "/" : "/login"}
-            className="btn btn-green"
-            style={{ padding: "12px 28px", fontSize: 15 }}
-          >
-            {user ? "Open Portal" : "Login to Portal"}
-          </Link>
-          <Link
-            to="/about-us"
-            className="btn"
-            style={{
-              padding: "12px 28px",
-              fontSize: 15,
-              background: "rgba(255,255,255,.12)",
-              color: "#fff",
-            }}
-          >
-            Learn More
-          </Link>
-        </div>
-        <div className="hero-stats">
-          <div className="stat">
-            <div className="n">30+</div>
-            <div className="l">Modules</div>
+    <div className={styles.home}>
+      {/* HERO Section */}
+      <section className={styles.hero}>
+        <div className={styles.heroGlowOne} />
+        <div className={styles.heroGlowTwo} />
+
+        <div className={styles.heroContainer}>
+          {/* Left Content */}
+          <div className={styles.heroContent}>
+            <div className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} />
+              Modern School Management Platform
+            </div>
+
+            <h1 className={styles.heroTitle}>
+              Everything your school needs,
+              <span> in one place.</span>
+            </h1>
+
+            <p className={styles.heroDescription}>
+              {schoolName} can manage admissions, students, attendance,
+              examinations, fees, payroll, communication and much more from one
+              powerful platform.
+            </p>
+
+            <div className={styles.ctaRow}>
+              <Link to={user ? "/" : "/login"} className={styles.primaryButton}>
+                {user ? "Open Portal" : "Login to Portal"}
+                <ArrowRight size={18} />
+              </Link>
+
+              <Link to="/about-us" className={styles.secondaryButton}>
+                Explore Platform
+              </Link>
+            </div>
+
+            <div className={styles.trustRow}>
+              <div className={styles.trustItem}>
+                <CheckCircle2 size={17} />
+                <span>Easy to use</span>
+              </div>
+
+              <div className={styles.trustItem}>
+                <CheckCircle2 size={17} />
+                <span>Role-based</span>
+              </div>
+
+              <div className={styles.trustItem}>
+                <CheckCircle2 size={17} />
+                <span>Paperless</span>
+              </div>
+            </div>
           </div>
-          <div className="stat">
-            <div className="n">6</div>
-            <div className="l">User Roles</div>
-          </div>
-          <div className="stat">
-            <div className="n">100%</div>
-            <div className="l">Paperless Reports</div>
-          </div>
-          <div className="stat">
-            <div className="n">1-Click</div>
-            <div className="l">CSV / PDF Export</div>
+
+          {/* Dashboard Preview */}
+          <div className={styles.heroVisual}>
+            <div className={styles.dashboardCard}>
+              <div className={styles.dashboardTop}>
+                <div>
+                  <span className={styles.dashboardGreeting}>
+                    School Overview
+                  </span>
+
+                  <h3>{schoolName}</h3>
+                </div>
+
+                <div className={styles.dashboardIcon}>
+                  <School size={20} />
+                </div>
+              </div>
+
+              <div className={styles.dashboardStats}>
+                <div className={styles.dashboardStat}>
+                  <div className={`${styles.statIcon} ${styles.statIconBlue}`}>
+                    <Users size={18} />
+                  </div>
+
+                  <div>
+                    <strong>2,480</strong>
+                    <span>Students</span>
+                  </div>
+                </div>
+
+                <div className={styles.dashboardStat}>
+                  <div className={`${styles.statIcon} ${styles.statIconGreen}`}>
+                    <UserCheck size={18} />
+                  </div>
+
+                  <div>
+                    <strong>94.8%</strong>
+                    <span>Attendance</span>
+                  </div>
+                </div>
+
+                <div className={styles.dashboardStat}>
+                  <div
+                    className={`${styles.statIcon} ${styles.statIconOrange}`}
+                  >
+                    <Wallet size={18} />
+                  </div>
+
+                  <div>
+                    <strong>₹8.4L</strong>
+                    <span>Fee Collection</span>
+                  </div>
+                </div>
+
+                <div className={styles.dashboardStat}>
+                  <div
+                    className={`${styles.statIcon} ${styles.statIconPurple}`}
+                  >
+                    <ClipboardList size={18} />
+                  </div>
+
+                  <div>
+                    <strong>18</strong>
+                    <span>Exams</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.chartBox}>
+                <div className={styles.chartHeader}>
+                  <div>
+                    <span>Student Attendance</span>
+                    <strong>94.8%</strong>
+                  </div>
+
+                  <BarChart3 size={20} />
+                </div>
+
+                <div className={styles.fakeChart}>
+                  <div className={styles.chartLine}>
+                    <span style={{ height: "46%" }} />
+                    <span style={{ height: "62%" }} />
+                    <span style={{ height: "54%" }} />
+                    <span style={{ height: "78%" }} />
+                    <span style={{ height: "69%" }} />
+                    <span style={{ height: "88%" }} />
+                    <span style={{ height: "82%" }} />
+                    <span style={{ height: "94%" }} />
+                  </div>
+                </div>
+              </div>
+
+              <div className={styles.activityBox}>
+                <div className={styles.activityHeader}>
+                  <span>Recent Activity</span>
+                  <span className={styles.viewAll}>View all</span>
+                </div>
+
+                <div className={styles.activityItem}>
+                  <div className={styles.activityAvatar}>
+                    <BookOpen size={15} />
+                  </div>
+
+                  <div>
+                    <strong>Mathematics Exam</strong>
+                    <span>Class X · Marks submitted</span>
+                  </div>
+
+                  <CheckCircle2 size={17} className={styles.activityCheck} />
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.floatingCard}>
+              <div className={styles.floatingIcon}>
+                <CheckCircle2 size={19} />
+              </div>
+
+              <div>
+                <strong>All systems running</strong>
+                <span>School operations are up to date</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="public-section">
-        <h2>Everything a Modern School Needs</h2>
-        <p className="lead">
-          From the front office to the classroom, from the accounts desk to the
-          library — every workflow is covered.
+      {/* INTRO */}
+      <section className={styles.introSection}>
+        <div className={styles.sectionBadge}>POWERFUL & SIMPLE</div>
+
+        <h2>
+          One platform for your
+          <span> entire school.</span>
+        </h2>
+
+        <p>
+          Stop managing school operations across spreadsheets, registers and
+          disconnected tools. Bring everything together in one organized
+          platform.
         </p>
-        <div className="feat-grid">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="feat-card">
-              <div className="fi">
-                <f.icon size={22} />
+      </section>
+
+      {/* FEATURES */}
+      <section className={styles.featuresSection}>
+        <div className={styles.featuresGrid}>
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon
+
+            return (
+              <div key={feature.title} className={styles.featureCard}>
+                <div className={styles.featureIcon}>
+                  <Icon size={22} strokeWidth={2} />
+                </div>
+
+                <h3>{feature.title}</h3>
+
+                <p>{feature.desc}</p>
               </div>
-              <h3>{f.title}</h3>
-              <p>{f.desc}</p>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </section>
-    </>
+    </div>
   )
 }
