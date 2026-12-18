@@ -85,13 +85,12 @@ export default function Contact() {
     {
       icon: Clock,
       label: "Office Hours",
-      value: "Mon – Sat, 8:00 AM – 4:00 PM",
+      value: "Mon - Sat, 8:00 AM - 4:00 PM",
     },
   ]
 
   return (
     <div className={styles.page}>
-      {/* Hero */}
       <section className={styles.hero}>
         <div className={styles.heroGlow}></div>
 
@@ -112,10 +111,8 @@ export default function Contact() {
         </div>
       </section>
 
-      {/* Contact Content */}
       <section className={styles.section}>
         <div className={styles.contactGrid}>
-          {/* Contact Information */}
           <div className={styles.infoCard}>
             <div className={styles.infoHeader}>
               <span className={styles.sectionLabel}>CONTACT INFORMATION</span>
@@ -148,7 +145,6 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Form */}
           <div className={styles.formCard}>
             {!sent ? (
               <>

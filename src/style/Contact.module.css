@@ -1,38 +1,14 @@
-/* Contact Page */
 .page {
   min-height: 100%;
   background: #f5f7fa;
 }
 
-/* Hero Section */
 .hero {
   position: relative;
   overflow: hidden;
   padding: 75px 6vw 85px;
   background: linear-gradient(135deg, #1e3a5f, #152b45);
   color: #ffffff;
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  top: -150px;
-  right: 8%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  width: 220px;
-  height: 220px;
-  bottom: -130px;
-  left: 10%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
 }
 
 .heroContent {
@@ -43,7 +19,6 @@
   text-align: center;
 }
 
-/* Hero Badge */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -66,7 +41,6 @@
   background: #22a06b;
 }
 
-/* Hero Heading */
 .heroTitle {
   margin: 0;
   font-size: clamp(38px, 5vw, 62px);
@@ -85,7 +59,6 @@
   font-size: 16px;
 }
 
-/* Main Section */
 .section {
   padding: 70px 6vw;
 }
@@ -99,7 +72,6 @@
   align-items: stretch;
 }
 
-/* Cards */
 .infoCard,
 .formCard {
   border: 1px solid #e2e8f0;
@@ -116,7 +88,6 @@
   padding: 34px;
 }
 
-/* Section Heading */
 .sectionLabel {
   display: block;
   margin-bottom: 9px;
@@ -141,7 +112,6 @@
   line-height: 1.7;
 }
 
-/* Contact Information */
 .infoList {
   display: grid;
   margin-top: 26px;
@@ -163,7 +133,6 @@
   border-bottom: none;
 }
 
-/* Contact Icons */
 .iconBox {
   display: flex;
   align-items: center;
@@ -182,7 +151,6 @@
   transform: translateY(-2px);
 }
 
-/* Contact Text */
 .infoContent {
   min-width: 0;
   display: flex;
@@ -205,60 +173,11 @@
   overflow-wrap: anywhere;
 }
 
-/* Office Status */
-.infoFooter {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-top: 22px;
-  padding: 13px 14px;
-  border: 1px solid #b7e4cf;
-  border-radius: 11px;
-  background: #effaf5;
-}
-
-.statusDot {
-  flex-shrink: 0;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #22a06b;
-}
-
-.infoFooter div:last-child {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.infoFooter strong {
-  color: #166534;
-  font-size: 12px;
-}
-
-.infoFooter span {
-  color: #64748b;
-  font-size: 11px;
-}
-
-/* Form Header */
 .formHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
-}
-
-.formIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: #1e3a5f;
-  color: #ffffff;
 }
 
 .formDescription {
@@ -268,7 +187,6 @@
   line-height: 1.65;
 }
 
-/* Form */
 .form {
   display: grid;
   gap: 18px;
@@ -280,7 +198,6 @@
   gap: 15px;
 }
 
-/* Form Inputs */
 .input {
   width: 100%;
   min-height: 44px;
@@ -316,7 +233,6 @@
   line-height: 1.55;
 }
 
-/* Submit Button */
 .submitButton {
   display: inline-flex;
   align-items: center;
@@ -360,7 +276,6 @@
   font-size: 11px;
 }
 
-/* Loading Spinner */
 .spinner {
   width: 14px;
   height: 14px;
@@ -369,7 +284,6 @@
   border-radius: 50%;
 }
 
-/* Success State */
 .success {
   min-height: 430px;
   display: flex;
@@ -408,7 +322,6 @@
   color: #1e293b;
 }
 
-/* New Message Button */
 .newMessageButton {
   min-height: 42px;
   padding: 9px 18px;
@@ -429,7 +342,6 @@
   transform: translateY(-1px);
 }
 
-/* Responsive */
 @media (max-width: 900px) {
   .hero {
     padding: 65px 6vw 72px;

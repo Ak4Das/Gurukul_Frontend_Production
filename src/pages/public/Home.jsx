@@ -75,13 +75,11 @@ export default function Home() {
 
   return (
     <div className={styles.home}>
-      {/* HERO Section */}
       <section className={styles.hero}>
         <div className={styles.heroGlowOne} />
         <div className={styles.heroGlowTwo} />
 
         <div className={styles.heroContainer}>
-          {/* Left Content */}
           <div className={styles.heroContent}>
             <div className={styles.eyebrow}>
               <span className={styles.eyebrowDot} />
@@ -124,7 +122,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Dashboard Preview */}
           <div className={styles.heroVisual}>
             <div className={styles.dashboardCard}>
               <div className={styles.dashboardTop}>
@@ -250,7 +247,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* INTRO */}
       <section className={styles.introSection}>
         <div className={styles.sectionBadge}>POWERFUL & SIMPLE</div>
 
@@ -266,7 +262,6 @@ export default function Home() {
         </p>
       </section>
 
-      {/* FEATURES */}
       <section className={styles.featuresSection}>
         <div className={styles.featuresGrid}>
           {FEATURES.map((feature) => {
