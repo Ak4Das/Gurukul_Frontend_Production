@@ -9,7 +9,7 @@ export default function PublicLayout() {
     <div className="public-shell">
       <nav className="public-nav">
         <Link to="/home" className="brand">
-          <GraduationCap size={26} /> {settings.schoolName || "Demo School"}
+          <GraduationCap size={26} /> {settings.schoolName || "Gurukul"}
         </Link>
         <div className="links">
           <NavLink
@@ -17,12 +17,6 @@ export default function PublicLayout() {
             className={({ isActive }) => (isActive ? "on" : "")}
           >
             Home
-          </NavLink>
-          <NavLink
-            to="/about-us"
-            className={({ isActive }) => (isActive ? "on" : "")}
-          >
-            About Us
           </NavLink>
           <NavLink
             to="/contact"
@@ -47,7 +41,7 @@ export default function PublicLayout() {
       <Outlet />
       <footer className="public-footer">
         <span>
-          © {new Date().getFullYear()} {settings.schoolName || "Demo School"} —
+          © {new Date().getFullYear()} {settings.schoolName || "Gurukul"} —
           All rights reserved.
         </span>
         <span>{settings.address}</span>

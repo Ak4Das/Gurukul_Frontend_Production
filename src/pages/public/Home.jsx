@@ -104,10 +104,6 @@ export default function Home() {
                 {user ? "Open Portal" : "Login to Portal"}
                 <ArrowRight size={18} />
               </Link>
-
-              <Link to="/about-us" className={styles.secondaryButton}>
-                Explore Platform
-              </Link>
             </div>
 
             <div className={styles.trustRow}>

@@ -26,21 +26,13 @@ export default function Login() {
     }
   }
 
-  const initials = (settings.schoolName || "DS")
-    .split(" ")
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase()
-
   return (
     <div
       className={`${styles.login_page}`}
       style={{ flex: 1, minHeight: "calc(100vh - 160px)" }}
     >
       <div className={`${styles.login_card}`}>
-        <div className={`${styles.login_logo}`}>{initials}</div>
-        <h1>{settings.schoolName || "Demo School"}</h1>
+        <h1>{settings.schoolName || "Gurukul"}</h1>
         <div className={`${styles.sub}`}>
           School Management System — Sign in to continue
         </div>

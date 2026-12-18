@@ -29,12 +29,12 @@ export default function Contact() {
     {
       icon: Mail,
       label: "Email",
-      value: settings.email || "info@demoschool.edu",
+      value: settings.email || "info@gurukul.edu",
     },
     {
       icon: Globe,
       label: "Website",
-      value: settings.website || "www.demoschool.edu",
+      value: settings.website || "www.gurukul.edu",
     },
     {
       icon: Clock,
